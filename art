@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Atalho para o artisan dentro do container:
+#   ./art migrate   ==   docker compose -f infra/compose.yaml run --rm app php artisan migrate
+#
+# Funciona de qualquer pasta. Para usar só `art`, adicione ao ~/.bashrc ou ~/.zshrc:
+#   alias art='/caminho/para/gentur/art'
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Os arquivos gerados pelo artisan ficam com o seu usuário, não com root.
+export HOST_UID="${HOST_UID:-$(id -u)}"
+export HOST_GID="${HOST_GID:-$(id -g)}"
+
+exec docker compose --progress quiet -f "$root/infra/compose.yaml" run --rm app php artisan "$@"
