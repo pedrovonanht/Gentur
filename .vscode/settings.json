@@ -1,0 +1,14 @@
+{
+  "Laravel.basePath": "src",
+  "Laravel.phpEnvironment": "docker",
+  "Laravel.phpCommand": [
+    "docker",
+    "compose",
+    "-f",
+    "infra/compose.yaml",
+    "exec",
+    "-T",
+    "app",
+    "php"
+  ]
+}
