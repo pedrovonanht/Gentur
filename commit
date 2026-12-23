@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Commit interativo (commitizen) a partir da raiz: ./commit
+# Roda no host, não no container: precisa do seu git e das suas credenciais.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+exec npm --prefix src run --silent commit -- "$@"
