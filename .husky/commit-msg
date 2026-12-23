@@ -1,0 +1,3 @@
+# O commitlint vive em src/ (único package.json). O caminho do arquivo é relativo à raiz do repo.
+msg="$(realpath "$1")"
+cd src && npx --no -- commitlint --edit "$msg"
