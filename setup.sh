@@ -73,7 +73,7 @@ Pronto!
   Vite:      instala o node_modules na primeira vez; acompanhe com
              docker compose -f infra/compose.yaml logs -f vite
 
-Artisan no container:  ./art migrate:status
-Para usar só 'art', adicione ao ~/.bashrc ou ~/.zshrc:
-  alias art='$PWD/art'
+Comandos no container: ./in artisan migrate:status | ./in composer lint
+Para usar só 'in', adicione ao ~/.bashrc ou ~/.zshrc:
+  alias in='$PWD/in'
 EOF

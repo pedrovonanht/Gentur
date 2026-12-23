@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Roda qualquer comando dentro do container do app (o PHP do host não é usado).
+#   ./in artisan migrate    -> php artisan migrate
+#   ./in composer lint      -> composer lint
+#   ./in php -v             -> php -v
+# Para usar só `in`: alias in='/caminho/para/gentur/in'
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+export HOST_UID="${HOST_UID:-$(id -u)}"
+export HOST_GID="${HOST_GID:-$(id -g)}"
+
+compose=(docker compose --progress quiet -f "$root/infra/compose.yaml")
+
+# Em pipe (./in artisan route:list | grep x) não há terminal, então desliga o TTY.
+tty_flag=()
+[ -t 0 ] || tty_flag=(-T)
+
+[ $# -gt 0 ] || { echo "Uso: ./in <comando>   (ex.: ./in artisan migrate)" >&2; exit 1; }
+
+# `artisan` é atalho para `php artisan`; o resto roda como foi digitado.
+if [ "$1" = artisan ]; then
+  shift
+  set -- php artisan "$@"
+fi
+
+# exec se o app já está no ar (rápido); senão run --rm, que sobe um container descartável.
+if "${compose[@]}" ps --status running --services 2>/dev/null | grep -qx app; then
+  exec "${compose[@]}" exec ${tty_flag[@]+"${tty_flag[@]}"} app "$@"
+fi
+
+exec "${compose[@]}" run --rm ${tty_flag[@]+"${tty_flag[@]}"} app "$@"
