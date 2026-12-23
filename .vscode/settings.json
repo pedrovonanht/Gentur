@@ -10,5 +10,6 @@
     "-T",
     "app",
     "php"
-  ]
+  ],
+  "Laravel.env.diagnostics": false
 }
