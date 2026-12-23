@@ -1,0 +1,2 @@
+# Variáveis locais do compose (veja infra/compose.yaml)
+infra/.env
