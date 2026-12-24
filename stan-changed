@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# PHPStan (Larastan) só nos arquivos PHP alterados: ./stan-changed
+# Cobre modificados, staged e novos (untracked) em relação ao HEAD.
+# A análise completa fica para o fim da tarefa e para o CI: ./in composer stan
+# Roda no host porque o container não enxerga o .git (só monta src/).
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+mapfile -t files < <(
+  { git diff --name-only --diff-filter=d HEAD -- 'src/*.php'
+    git ls-files --others --exclude-standard -- 'src/*.php'; } | sort -u | sed 's|^src/||'
+)
+
+# Arquivos fora dos paths do phpstan.neon (ex.: vendor) não entram.
+keep=()
+for f in "${files[@]}"; do
+  [[ "$f" =~ ^(app|bootstrap|config|database|routes|tests)/ ]] && keep+=("$f")
+done
+
+if [ ${#keep[@]} -eq 0 ]; then
+  echo "Nenhum arquivo PHP alterado para analisar."
+  exit 0
+fi
+
+exec ./in vendor/bin/phpstan analyse --memory-limit=1G --no-progress "${keep[@]}"
