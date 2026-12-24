@@ -60,6 +60,12 @@ step "Criando as tabelas no Postgres"
 in_app php artisan migrate --force
 # TODO: in_app php artisan db:seed --force (usuário admin inicial)
 
+step "Criando o banco de testes (gentur_test)"
+# Os testes usam um banco próprio (ver phpunit.xml), para o RefreshDatabase nunca apagar o de desenvolvimento.
+"${COMPOSE[@]}" exec -T db sh -c '
+  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT 1 FROM pg_database WHERE datname = '"'"'gentur_test'"'"'" | grep -q 1 \
+    || createdb -U "$POSTGRES_USER" gentur_test'
+
 step "Linkando o storage (fotos de perfil)"
 in_app php artisan storage:link --force
 
