@@ -1,8 +1,20 @@
 #!/usr/bin/env bash
 # Setup inicial do ambiente (idempotente). Requer apenas Docker com Compose.
+#   ./setup.sh            ambiente de desenvolvimento completo (migra o banco e sobe nginx/vite)
+#   ./setup.sh --minimal  só o que lint e testes precisam: imagem, vendor, .env, Postgres saudável
+#                         e o banco gentur_test. É o que o ./test e o CI usam.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
+
+MINIMAL=0
+for arg in "$@"; do
+  case "$arg" in
+    --minimal) MINIMAL=1 ;;
+    -h|--help) sed -n '2,5p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Opção desconhecida: $arg (use --minimal ou --help)" >&2; exit 1 ;;
+  esac
+done
 
 export HOST_UID="${HOST_UID:-$(id -u)}"
 export HOST_GID="${HOST_GID:-$(id -g)}"
@@ -56,15 +68,27 @@ set_env DB_USERNAME "$DB_USERNAME"
 set_env DB_PASSWORD "$DB_PASSWORD"
 grep -qE '^APP_KEY=.+' src/.env || in_app php artisan key:generate --force
 
-step "Criando as tabelas no Postgres"
-in_app php artisan migrate --force
-# TODO: in_app php artisan db:seed --force (usuário admin inicial)
+step "Subindo o Postgres e esperando ficar saudável"
+# --wait bloqueia até o healthcheck passar (ou falha em --wait-timeout), então nada abaixo corre
+# contra um banco ainda iniciando.
+"${COMPOSE[@]}" up -d --wait --wait-timeout 90 db
+
+if [ "$MINIMAL" -eq 0 ]; then
+  step "Criando as tabelas no Postgres"
+  in_app php artisan migrate --force
+  # TODO: in_app php artisan db:seed --force (usuário admin inicial)
+fi
 
 step "Criando o banco de testes (gentur_test)"
 # Os testes usam um banco próprio (ver phpunit.xml), para o RefreshDatabase nunca apagar o de desenvolvimento.
 "${COMPOSE[@]}" exec -T db sh -c '
   psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT 1 FROM pg_database WHERE datname = '"'"'gentur_test'"'"'" | grep -q 1 \
     || createdb -U "$POSTGRES_USER" gentur_test'
+
+if [ "$MINIMAL" -eq 1 ]; then
+  printf '\nAmbiente mínimo pronto (Postgres + gentur_test). Rode ./test ou ./in composer lint.\n'
+  exit 0
+fi
 
 step "Linkando o storage (fotos de perfil)"
 in_app php artisan storage:link --force
