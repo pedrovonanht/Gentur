@@ -20,3 +20,16 @@ PHP roda só no container (use `./in`); Node roda no host, dentro de `src/`.
 ### ESLint
 
 Config em `src/eslint.config.js` (flat config, `eslint-config-prettier` por último). Corrija o código em vez de usar `eslint-disable`.
+
+## Testes
+
+| O quê | Comando |
+| --- | --- |
+| Suíte completa, do zero (a mesma do CI) | `./test` |
+| Um teste só (ambiente já preparado) | `./in vendor/bin/pest --filter "texto do teste"` |
+
+`./test` prepara tudo (imagem, vendor, `.env`, Postgres saudável, banco `gentur_test`) e roda o Pest. Rode-o antes de dar a tarefa por terminada.
+
+## CI
+
+`.github/workflows/lint.yml` e `tests.yml` rodam os mesmos comandos das tabelas acima. Não ponha lógica de preparo de ambiente no YAML: ela fica nos scripts (`setup.sh`, `test`), para local e CI nunca divergirem.
