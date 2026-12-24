@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Suíte de testes completa, do zero e num só comando (igual local e no CI): ./test
+# Prepara o que precisa (imagem, vendor, .env, Postgres saudável e o banco gentur_test)
+# e só então roda o Pest. Nada de subir containers à mão nem de adivinhar a ordem.
+# Para focar num teste já com o ambiente pronto: ./in vendor/bin/pest --filter "texto do teste"
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+./setup.sh --minimal
+echo
+
+exec ./in composer test

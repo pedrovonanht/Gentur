@@ -7,7 +7,8 @@
 
 ## Testes
 
-- Pest 4 (`./in composer test`, ou `./in vendor/bin/pest --filter "texto do teste"`).
+- Pest 4. `./test` roda a suíte inteira, do zero e num só comando (é o mesmo do CI): prepara imagem, vendor, `.env`, Postgres saudável e o banco `gentur_test` (`./setup.sh --minimal`) e só então roda `composer test`. Para focar num teste com o ambiente já pronto: `./in vendor/bin/pest --filter "texto do teste"`.
 - Testes de `tests/Feature` sobem o Laravel e usam `RefreshDatabase`; `tests/Unit` roda sem o framework.
+- O `@vite` das views é desligado nos testes (`withoutVite()` no `tests/TestCase.php`): o CI não tem `public/build` nem Vite rodando. Para testar nginx/Vite/JS no navegador seria preciso um workflow E2E à parte.
 - Nos testes de Feature use os helpers de `Pest\Laravel` (`get()`, `postJson()`, `actingAs()`…) em vez de `$this->get()`: o Larastan não enxerga os métodos do Laravel em `$this` dentro dos closures do Pest.
-- Os testes rodam no Postgres do container, mas no banco `gentur_test` (fixado no `phpunit.xml`), então o `RefreshDatabase` nunca encosta no banco de desenvolvimento. O `./setup.sh` cria esse banco; 
+- Os testes rodam no Postgres do container, mas no banco `gentur_test` (fixado no `phpunit.xml`), então o `RefreshDatabase` nunca encosta no banco de desenvolvimento. O `./setup.sh` (completo ou `--minimal`) cria esse banco se ele não existir.

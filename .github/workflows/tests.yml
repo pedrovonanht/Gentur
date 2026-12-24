@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Um push novo na mesma branch/PR cancela a execução anterior, que já está obsoleta.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pest:
+    name: Pest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: src/vendor
+          key: composer-${{ hashFiles('src/composer.lock') }}
+
+      # Prepara tudo (imagem, vendor, .env, Postgres saudável, banco gentur_test) e roda o Pest.
+      - run: ./test

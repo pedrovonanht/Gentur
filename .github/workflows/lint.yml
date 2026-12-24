@@ -1,0 +1,60 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Um push novo na mesma branch/PR cancela a execução anterior, que já está obsoleta.
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP (Pint + Larastan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: src/vendor
+          key: composer-${{ hashFiles('src/composer.lock') }}
+
+      # Mesmo script do ambiente local: imagem, vendor, .env e Postgres saudável.
+      - run: ./setup.sh --minimal
+
+      - name: Pint
+        run: ./in composer lint
+
+      - name: Larastan
+        run: ./in composer stan
+
+  js:
+    name: JS (ESLint + Prettier)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # O script `prepare` do npm instala o husky (hooks de commit), inútil no CI.
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - run: npm --prefix src ci
+
+      - name: ESLint
+        run: npm --prefix src run lint:check
+
+      - name: Prettier
+        run: npm --prefix src run format:check
