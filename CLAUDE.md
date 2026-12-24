@@ -1,4 +1,5 @@
-commite em conventional commits
+# Sobre commits
+commite em conventional commits, não commite sem antes exibir as propostas de commits e pedir a aprovação.
 
 ## Lint e análise estática
 
@@ -29,6 +30,11 @@ Config em `src/eslint.config.js` (flat config, `eslint-config-prettier` por últ
 | Um teste só (ambiente já preparado) | `./in vendor/bin/pest --filter "texto do teste"` |
 
 `./test` prepara tudo (imagem, vendor, `.env`, Postgres saudável, banco `gentur_test`) e roda o Pest. Rode-o antes de dar a tarefa por terminada.
+
+### Estilo dos testes
+
+1. Em erro de validação, confira a **mensagem em português**, não só o campo: `assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.'])`, como em `tests/Feature/Auth/LoginTest.php`.
+2. Testes legíveis: `describe`/`it` com nomes em inglês, helpers em `tests/Pest.php` e poucos comentários. Cubra os casos que garantem o comportamento, sem exaustão.
 
 ## CI
 
