@@ -34,6 +34,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user already replaced the temporary password.
+     */
+    public function passwordChanged(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'must_change_password' => false,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

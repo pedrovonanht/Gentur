@@ -17,7 +17,7 @@ describe('login page', function () {
     });
 
     it('sends logged-in users to the home page', function () {
-        actingAs(User::factory()->create());
+        actingAs(User::factory()->passwordChanged()->create());
 
         get('/login')->assertRedirect('/');
     });
@@ -29,7 +29,7 @@ describe('protected pages', function () {
     });
 
     it('lets logged-in users in', function () {
-        actingAs(User::factory()->create());
+        actingAs(User::factory()->passwordChanged()->create());
 
         get('/')->assertOk();
     });
@@ -37,7 +37,7 @@ describe('protected pages', function () {
 
 describe('logging in', function () {
     it('logs in with the right email and password', function () {
-        $user = User::factory()->create(['password' => 'secret-password']);
+        $user = User::factory()->passwordChanged()->create(['password' => 'secret-password']);
 
         attemptLogin($user->email, 'secret-password')->assertRedirect('/');
 
@@ -45,7 +45,7 @@ describe('logging in', function () {
     });
 
     it('refuses a registered email with the wrong password', function () {
-        $user = User::factory()->create(['password' => 'secret-password']);
+        $user = User::factory()->passwordChanged()->create(['password' => 'secret-password']);
 
         attemptLogin($user->email, 'wrong-password')
             ->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
@@ -67,7 +67,7 @@ describe('logging in', function () {
     });
 
     it('locks out after five failed attempts', function () {
-        $user = User::factory()->create(['password' => 'secret-password']);
+        $user = User::factory()->passwordChanged()->create(['password' => 'secret-password']);
         lockOut($user->email);
 
         attemptLogin($user->email, 'secret-password')
@@ -79,7 +79,7 @@ describe('logging in', function () {
 
 describe('after a lockout', function () {
     it('stays locked before five minutes pass', function () {
-        $user = User::factory()->create(['password' => 'secret-password']);
+        $user = User::factory()->passwordChanged()->create(['password' => 'secret-password']);
         lockOut($user->email);
 
         travel(4)->minutes();
@@ -91,7 +91,7 @@ describe('after a lockout', function () {
     });
 
     it('accepts logins again after five minutes', function () {
-        $user = User::factory()->create(['password' => 'secret-password']);
+        $user = User::factory()->passwordChanged()->create(['password' => 'secret-password']);
         lockOut($user->email);
 
         travel(5)->minutes();
