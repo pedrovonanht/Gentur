@@ -24,3 +24,6 @@ Thumbs.db
 /src/.nova
 /src/.zed
 /src/storage/framework/phpstan
+
+# Claude Code (config local)
+/.claude/
