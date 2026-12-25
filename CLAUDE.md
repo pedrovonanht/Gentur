@@ -1,6 +1,10 @@
 # Sobre commits
 commite em conventional commits, não commite sem antes exibir as propostas de commits e pedir a aprovação.
 
+## Middlewares
+
+Todo middleware próprio ganha um apelido registrado explicitamente em `src/bootstrap/app.php` (`$middleware->alias([...])`), e as rotas usam só o apelido. Assim, quem lê o código acha num único lugar todos os middlewares que existem.
+
 ## Lint e análise estática
 
 PHP roda só no container (use `./in`); Node roda no host, dentro de `src/`.
