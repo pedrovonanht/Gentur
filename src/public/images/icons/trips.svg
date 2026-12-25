@@ -1,0 +1,36 @@
+<svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Homeaave">
+<g id="Group 290">
+<g id="system-uicons:document" clip-path="url(#clip0_0_1)">
+<g id="carbon:bus">
+<path id="Vector" d="M27 8H29V12H27V8Z" fill="#F3F3F3"/>
+<path id="Vector_2" d="M3 8H5V12H3V8Z" fill="#F3F3F3"/>
+<path id="Vector_3" d="M20 17H22V19H20V17Z" fill="#F3F3F3"/>
+<path id="Vector_4" d="M10 17H12V19H10V17Z" fill="#F3F3F3"/>
+<path id="Vector_5" d="M21 1H11C9.67441 1.00159 8.40356 1.52888 7.46622 2.46622C6.52888 3.40356 6.00159 4.67441 6 6V20C6.00053 20.5303 6.21141 21.0387 6.58637 21.4136C6.96133 21.7886 7.46973 21.9995 8 22V25H10V22H22V25H24V22C24.5302 21.9992 25.0384 21.7882 25.4133 21.4133C25.7882 21.0384 25.9992 20.5302 26 20V6C25.9984 4.67441 25.4711 3.40356 24.5338 2.46622C23.5964 1.52888 22.3256 1.00159 21 1V1ZM24 7V13H8V7H24ZM11 3H21C21.6184 3.00184 22.2211 3.19507 22.7253 3.55318C23.2296 3.91128 23.6105 4.41669 23.816 5H8.184C8.38945 4.41669 8.77045 3.91128 9.27465 3.55318C9.77886 3.19507 10.3816 3.00184 11 3V3ZM8 20V15H24.001L24.002 20H8Z" fill="#F3F3F3"/>
+</g>
+<g id="Group">
+<path id="Vector_6" d="M32 25V18L27 13H22C21.4696 13 20.9609 13.2107 20.5858 13.5858C20.2107 13.9609 20 14.4696 20 15V25C20 25.5304 20.2107 26.0391 20.5858 26.4142C20.9609 26.7893 21.4696 27 22 27H30C30.5304 27 31.0391 26.7893 31.4142 26.4142C31.7893 26.0391 32 25.5304 32 25V25Z" fill-rule="evenodd" clip-rule="evenodd" fill="#593E75" stroke-linecap="round" stroke-linejoin="round" stroke="#F3F3F3"/>
+<g id="Vector_7">
+<path d="M22 20H27Z" fill-rule="evenodd" clip-rule="evenodd" fill="#36769A"/>
+<path d="M22 20H27" stroke-linecap="round" stroke-linejoin="round" stroke="#F3F3F3"/>
+</g>
+<g id="Vector_8">
+<path d="M22 21.9999H29Z" fill-rule="evenodd" clip-rule="evenodd" fill="#36769A"/>
+<path d="M22 21.9999H29" stroke-linecap="round" stroke-linejoin="round" stroke="#F3F3F3"/>
+</g>
+<g id="Vector_9">
+<path d="M22 23.9998H25Z" fill-rule="evenodd" clip-rule="evenodd" fill="#36769A"/>
+<path d="M22 23.9998H25" stroke-linecap="round" stroke-linejoin="round" stroke="#F3F3F3"/>
+</g>
+<path id="Vector_10" d="M27 13V16C27 16.5304 27.2107 17.0391 27.5858 17.4142C27.9609 17.7893 28.4696 18 29 18H32" fill-rule="evenodd" clip-rule="evenodd" fill="#593E75" stroke-linecap="round" stroke-linejoin="round" stroke="#F3F3F3"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1">
+<rect width="33" height="33" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,7 +1,7 @@
 @props(['title'])
 
 {{-- Tela dividida das páginas de acesso (login e primeiro acesso): logo e conteúdo à esquerda, ilustração à direita --}}
-<x-layouts.guest :title="$title">
+<x-layouts.base :title="$title">
     <div class="flex min-h-screen">
         {{-- Lado do conteúdo --}}
         <main class="flex flex-1 justify-center px-6 py-12 lg:pt-[158px]">
@@ -30,4 +30,4 @@
             <div class="absolute inset-0 bg-primary/80"></div>
         </aside>
     </div>
-</x-layouts.guest>
+</x-layouts.base>

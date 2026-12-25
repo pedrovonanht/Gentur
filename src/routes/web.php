@@ -21,8 +21,6 @@ Route::middleware('auth')->group(function () {
 
     // Só quem já trocou a senha: as telas do sistema entram aqui
     Route::middleware('password.changed')->group(function () {
-        Route::get('/', function () {
-            return view('welcome');
-        })->name('home');
+        Route::view('/', 'home')->name('home');
     });
 });
