@@ -70,6 +70,21 @@ function submitNewPassword(string $password, ?string $confirmation = null): Test
 }
 
 /**
+ * Valid data for the user form: each test overrides only the field it is about.
+ *
+ * @param  array<string, string|null>  $overrides
+ * @return array<string, string|null>
+ */
+function userFormData(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'João Silva',
+        'email' => 'joao@example.com',
+        'password' => 'temporary-pass',
+    ], $overrides);
+}
+
+/**
  * Fails the password five times in a row, enough to block further attempts.
  */
 function lockOut(string $email): void
