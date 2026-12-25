@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordIsTemporary;
+use App\Http\Middleware\EnsurePasswordWasChanged;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/');
+
+        // Apelidos dos middlewares próprios (os usados em routes/web.php)
+        $middleware->alias([
+            'password.changed' => EnsurePasswordWasChanged::class,
+            'password.temporary' => EnsurePasswordIsTemporary::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

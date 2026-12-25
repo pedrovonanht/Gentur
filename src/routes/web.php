@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,7 +10,16 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return view('welcome');
-    })->name('home');
+    // Só quem ainda usa a senha provisória
+    Route::middleware('password.temporary')->group(function () {
+        Route::get('/first-access', [FirstAccessController::class, 'show'])->name('first-access');
+        Route::post('/first-access', [FirstAccessController::class, 'update']);
+    });
+
+    // Só quem já trocou a senha: as telas do sistema entram aqui
+    Route::middleware('password.changed')->group(function () {
+        Route::get('/', function () {
+            return view('welcome');
+        })->name('home');
+    });
 });
