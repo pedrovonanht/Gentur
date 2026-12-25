@@ -2,7 +2,6 @@
 
 use App\Models\User;
 
-use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\get;
@@ -17,7 +16,7 @@ describe('login page', function () {
     });
 
     it('sends logged-in users to the home page', function () {
-        actingAs(User::factory()->passwordChanged()->create());
+        signIn();
 
         get('/login')->assertRedirect('/');
     });
@@ -29,7 +28,7 @@ describe('protected pages', function () {
     });
 
     it('lets logged-in users in', function () {
-        actingAs(User::factory()->passwordChanged()->create());
+        signIn();
 
         get('/')->assertOk();
     });

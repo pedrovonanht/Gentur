@@ -1,15 +1,12 @@
 <?php
 
-use App\Models\User;
-
-use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\post;
 use function Pest\Laravel\withSession;
 
 describe('logging out', function () {
     it('logs the user out and sends them to the login page', function () {
-        actingAs(User::factory()->passwordChanged()->create());
+        signIn();
 
         post('/logout')->assertRedirect('/login');
 
@@ -17,16 +14,15 @@ describe('logging out', function () {
     });
 
     it('clears the whole session', function () {
-        actingAs(User::factory()->passwordChanged()->create());
+        signIn();
         withSession(['some-key' => 'some-value']);
 
         post('/logout')->assertSessionMissing('some-key');
     });
 
     it('replaces the remember token', function () {
-        $user = User::factory()->passwordChanged()->create();
+        $user = signIn();
         $oldToken = $user->remember_token;
-        actingAs($user);
 
         post('/logout');
 

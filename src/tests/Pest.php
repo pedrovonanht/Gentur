@@ -30,7 +30,21 @@ function attemptLogin(string $email, string $password): TestResponse
 }
 
 /**
+ * Creates a user who already replaced the temporary password, already logged in.
+ * This is the regular administrator: free to use every page of the system.
+ */
+function signIn(): User
+{
+    $user = User::factory()->passwordChanged()->create();
+
+    actingAs($user);
+
+    return $user;
+}
+
+/**
  * Creates a user still on the temporary password, already logged in.
+ * The system only lets them reach the first-access page.
  */
 function signInWithTemporaryPassword(): User
 {
