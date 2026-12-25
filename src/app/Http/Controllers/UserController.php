@@ -39,7 +39,7 @@ class UserController extends Controller
             $request->string('password')->toString(),
         );
 
-        return redirect()->route('users.index');
+        return redirect()->route('users.index')->with('success', 'Usuário criado.');
     }
 
     public function update(UserRequest $request, User $user): RedirectResponse
@@ -51,7 +51,7 @@ class UserController extends Controller
             $request->string('password')->toString(),
         );
 
-        return redirect()->route('users.index');
+        return redirect()->route('users.index')->with('success', 'Usuário atualizado.');
     }
 
     public function block(User $user, #[CurrentUser] User $admin): RedirectResponse
@@ -59,7 +59,7 @@ class UserController extends Controller
         $result = $this->userService->block($admin, $user);
 
         return match ($result) {
-            BlockUserResult::Blocked => redirect()->route('users.index'),
+            BlockUserResult::Blocked => redirect()->route('users.index')->with('success', 'Usuário bloqueado.'),
             BlockUserResult::CannotBlockYourself => abort(403, 'Você não pode bloquear a si mesmo.'),
         };
     }
@@ -68,7 +68,7 @@ class UserController extends Controller
     {
         $this->userService->unblock($user);
 
-        return redirect()->route('users.index');
+        return redirect()->route('users.index')->with('success', 'Usuário desbloqueado.');
     }
 
     public function destroy(User $user, #[CurrentUser] User $admin): RedirectResponse
@@ -76,7 +76,7 @@ class UserController extends Controller
         $result = $this->userService->delete($admin, $user);
 
         return match ($result) {
-            DeleteUserResult::Deleted => redirect()->route('users.index'),
+            DeleteUserResult::Deleted => redirect()->route('users.index')->with('success', 'Usuário deletado.'),
             DeleteUserResult::CannotDeleteYourself => abort(403, 'Você não pode deletar a si mesmo.'),
         };
     }
