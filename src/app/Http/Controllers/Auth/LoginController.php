@@ -8,6 +8,8 @@ use App\Services\Auth\LoginResult;
 use App\Services\Auth\LoginService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
@@ -39,5 +41,16 @@ class LoginController extends Controller
         };
 
         return back()->withErrors(['email' => $message])->onlyInput('email');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+
+        // Descarta a sessão inteira e gera um novo token CSRF
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }

@@ -10,6 +10,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Fora dos subgrupos abaixo: quem usa a senha provisória também pode sair
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
     // Só quem ainda usa a senha provisória
     Route::middleware('password.temporary')->group(function () {
         Route::get('/first-access', [FirstAccessController::class, 'show'])->name('first-access');
