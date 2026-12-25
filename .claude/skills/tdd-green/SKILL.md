@@ -1,6 +1,8 @@
 ---
-name: "tdd-green"
+name: tdd-green
 description: "Etapa green do TDD: implementa o backend para os testes de integração já escritos passarem, sem alterar testes nem criar views. Use quando o usuário pedir /tdd-green ou a etapa green."
+argument-hint: "[funcionalidade] [caminho dos testes] [itens a criar, opcional]"
+disable-model-invocation: true
 ---
  
 # Tarefa

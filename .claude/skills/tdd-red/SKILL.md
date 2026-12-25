@@ -1,6 +1,8 @@
 ---
-name: "tdd-red"
+name: tdd-red
 description: "Etapa red do TDD: planeja e escreve testes de integração que falham, sem implementar a funcionalidade. Use quando o usuário pedir /tdd-red ou os testes da etapa red."
+argument-hint: "[funcionalidade e regras de negócio]"
+disable-model-invocation: true
 ---
  
 # Tarefa

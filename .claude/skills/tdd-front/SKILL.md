@@ -1,6 +1,8 @@
 ---
-name: "tdd-front"
+name: tdd-front
 description: "Etapa do front no TDD: cria a view Blade a partir do design no Figma para os testes pendentes passarem, sem alterar testes. Use quando o usuário pedir /tdd-front ou a view de uma funcionalidade."
+argument-hint: "[funcionalidade] [caminho dos testes] [link da tela no Figma] [pendências do green, opcional]"
+disable-model-invocation: true
 ---
  
 # Tarefa
