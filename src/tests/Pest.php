@@ -7,6 +7,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\patch;
 use function Pest\Laravel\post;
 
 /*
@@ -48,7 +49,7 @@ function signInWithTemporaryPassword(): User
  */
 function submitNewPassword(string $password, ?string $confirmation = null): TestResponse
 {
-    return post('/first-access', [
+    return patch('/first-access', [
         'password' => $password,
         'password_confirmation' => $confirmation ?? $password,
     ]);

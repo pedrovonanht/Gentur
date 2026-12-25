@@ -13,7 +13,7 @@ Route::middleware('auth')->group(function () {
     // Só quem ainda usa a senha provisória
     Route::middleware('password.temporary')->group(function () {
         Route::get('/first-access', [FirstAccessController::class, 'show'])->name('first-access');
-        Route::post('/first-access', [FirstAccessController::class, 'update']);
+        Route::patch('/first-access', [FirstAccessController::class, 'update']);
     });
 
     // Só quem já trocou a senha: as telas do sistema entram aqui
