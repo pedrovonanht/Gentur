@@ -43,3 +43,32 @@ Config em `src/eslint.config.js` (flat config, `eslint-config-prettier` por últ
 ## CI
 
 `.github/workflows/lint.yml` e `tests.yml` rodam os mesmos comandos das tabelas acima. Não ponha lógica de preparo de ambiente no YAML: ela fica nos scripts (`setup.sh`, `test`), para local e CI nunca divergirem.
+
+# Contexto do projeto
+
+@context.md
+
+# Dúvidas
+
+Se algum ponto estiver nebuloso, pergunte. Estou aqui para direcionar.
+
+- Pergunte antes de implementar quando houver mais de uma interpretação possível ou faltar uma decisão minha. Não escolha por conta própria em silêncio.
+- Junte as dúvidas em uma só mensagem, com as opções e a que você recomenda.
+- Não pergunte o que dá para descobrir lendo o código, os testes ou o contexto do projeto.
+
+# Legibilidade do código
+
+Sou leigo em PHP e Laravel e vou precisar explicar este código a outras pessoas. Entre uma versão curta e uma versão clara, escolha a clara, mesmo que tenha mais linhas.
+
+- Escreva código semântico, com nomes que descrevem a intenção, no idioma já usado no projeto.
+- Evite arrow functions no PHP (`fn () => ...`). Quando precisar de uma função anônima, use `function () { ... }`.
+- Evite atalhos que só poupam linhas, como ternários aninhados e encadeamentos longos de métodos.
+- Guarde valores intermediários em variáveis com nomes descritivos.
+- Entre dois recursos do Laravel que fazem o mesmo, use o mais explícito.
+- Use poucos comentários, sempre sucintos, e só onde o motivo não fica claro pelo código.
+
+# Regras gerais
+
+- Siga a organização do código que já existe.
+- Não altere, pule nem apague testes existentes. Se achar um erro neles ou precisar de uma mudança, pare e me pergunte antes.
+- Pergunte antes de instalar um pacote novo.
