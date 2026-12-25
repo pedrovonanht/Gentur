@@ -13,7 +13,9 @@ describe('deleting a user', function () {
         signIn();
         $user = User::factory()->passwordChanged()->create();
 
-        delete("/users/{$user->id}")->assertRedirect('/users');
+        delete("/users/{$user->id}")
+            ->assertRedirect('/users')
+            ->assertSessionHas('success', 'Usuário deletado.');
 
         assertSoftDeleted($user);
     });

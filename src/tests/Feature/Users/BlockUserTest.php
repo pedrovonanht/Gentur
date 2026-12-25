@@ -12,7 +12,9 @@ describe('blocking and unblocking', function () {
         signIn();
         $user = User::factory()->passwordChanged()->create();
 
-        patch("/users/{$user->id}/block")->assertRedirect('/users');
+        patch("/users/{$user->id}/block")
+            ->assertRedirect('/users')
+            ->assertSessionHas('success', 'Usuário bloqueado.');
 
         expect($user->refresh()->blocked_at)->not->toBeNull();
     });
@@ -21,7 +23,9 @@ describe('blocking and unblocking', function () {
         signIn();
         $user = User::factory()->passwordChanged()->blocked()->create();
 
-        patch("/users/{$user->id}/unblock")->assertRedirect('/users');
+        patch("/users/{$user->id}/unblock")
+            ->assertRedirect('/users')
+            ->assertSessionHas('success', 'Usuário desbloqueado.');
 
         expect($user->refresh()->blocked_at)->toBeNull();
     });

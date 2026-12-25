@@ -15,7 +15,7 @@ describe('updating name and email', function () {
             'name' => 'Maria Souza',
             'email' => 'maria@example.com',
             'password' => '',
-        ]))->assertRedirect('/users');
+        ]))->assertRedirect('/users')->assertSessionHas('success', 'Usuário atualizado.');
 
         assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Maria Souza', 'email' => 'maria@example.com']);
     });

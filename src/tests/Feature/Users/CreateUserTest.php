@@ -25,7 +25,8 @@ describe('creating a user', function () {
         signIn();
 
         post('/users', userFormData(['name' => 'João Silva', 'email' => 'joao@example.com']))
-            ->assertRedirect('/users');
+            ->assertRedirect('/users')
+            ->assertSessionHas('success', 'Usuário criado.');
 
         assertDatabaseHas('users', ['name' => 'João Silva', 'email' => 'joao@example.com']);
     });

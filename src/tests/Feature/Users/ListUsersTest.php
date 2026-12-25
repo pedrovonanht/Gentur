@@ -3,6 +3,7 @@
 use App\Models\User;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
 describe('users page', function () {
     it('sends guests to the login page', function () {
@@ -33,6 +34,14 @@ describe('users page', function () {
         User::factory()->create(['name' => 'Carla Removida'])->delete();
 
         get('/users')->assertOk()->assertDontSee('Carla Removida');
+    });
+
+    it('shows the confirmation message of the last action', function () {
+        signIn();
+
+        post('/users', userFormData());
+
+        get('/users')->assertOk()->assertSee('Usuário criado.');
     });
 });
 
