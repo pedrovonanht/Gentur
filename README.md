@@ -1,5 +1,9 @@
 # Gentur
 
+## Primeiro acesso
+
+O `./setup.sh` cria um administrador inicial (`php artisan db:seed`) com os dados de `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `src/.env` (padrão: `admin@gentur.test` / `senha-provisoria`). Essa senha é provisória: no primeiro login o sistema pede uma nova (mínimo de 8 caracteres, diferente da provisória) antes de liberar qualquer tela. Rodar o seed de novo não duplica o administrador.
+
 ## Qualidade de código
 
 - PHP: Pint (`./in composer lint`) e Larastan nível 8 (`./in composer stan`; `./stan-changed` analisa só o que mudou).

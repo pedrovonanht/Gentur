@@ -34,5 +34,8 @@
         "commitizen": {
             "path": "cz-conventional-changelog"
         }
+    },
+    "dependencies": {
+        "@fontsource/roboto": "^5.3.1"
     }
 }

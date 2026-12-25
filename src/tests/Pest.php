@@ -1,7 +1,14 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\patch;
+use function Pest\Laravel\post;
 
 /*
  * Testes de Feature sobem a aplicação Laravel (TestCase) e recriam o banco a cada teste.
@@ -11,3 +18,49 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+/**
+ * Submits the login form, the way a browser would.
+ *
+ * @return TestResponse<Response>
+ */
+function attemptLogin(string $email, string $password): TestResponse
+{
+    return post('/login', ['email' => $email, 'password' => $password]);
+}
+
+/**
+ * Creates a user still on the temporary password, already logged in.
+ */
+function signInWithTemporaryPassword(): User
+{
+    $user = User::factory()->create(['password' => 'temporary-pass']);
+
+    actingAs($user);
+
+    return $user;
+}
+
+/**
+ * Submits the first-access form, the way a browser would.
+ * Without a confirmation, it repeats the password (the typed-it-twice case).
+ *
+ * @return TestResponse<Response>
+ */
+function submitNewPassword(string $password, ?string $confirmation = null): TestResponse
+{
+    return patch('/first-access', [
+        'password' => $password,
+        'password_confirmation' => $confirmation ?? $password,
+    ]);
+}
+
+/**
+ * Fails the password five times in a row, enough to block further attempts.
+ */
+function lockOut(string $email): void
+{
+    foreach (range(1, 5) as $attempt) {
+        attemptLogin($email, 'wrong-password');
+    }
+}
