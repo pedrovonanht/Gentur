@@ -24,6 +24,32 @@ class UserService
             ->paginate(self::PER_PAGE);
     }
 
+    public function create(string $name, string $email, string $password): User
+    {
+        // O cast "hashed" do model criptografa a senha, e todo usuário novo começa com a senha provisória
+        return User::create([
+            'name' => $name,
+            'email' => $email,
+            'password' => $password,
+        ]);
+    }
+
+    /**
+     * Senha em branco mantém a atual; uma senha preenchida vira a nova senha provisória.
+     */
+    public function update(User $user, string $name, string $email, string $password = ''): void
+    {
+        $user->name = $name;
+        $user->email = $email;
+
+        if ($password !== '') {
+            $user->password = $password;
+            $user->must_change_password = true;
+        }
+
+        $user->save();
+    }
+
     /**
      * Mesma regra de User::status(): bloqueado tem prioridade sobre pendente.
      *
