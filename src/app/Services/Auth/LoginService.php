@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -21,13 +22,23 @@ class LoginService
             return LoginResult::TooManyAttempts;
         }
 
-        if (! Auth::attempt(['email' => $email, 'password' => $password])) {
+        // Só confere e-mail e senha, sem abrir a sessão ainda
+        if (! Auth::validate(['email' => $email, 'password' => $password])) {
             RateLimiter::hit($throttleKey, self::LOCKOUT_SECONDS);
 
             return LoginResult::InvalidCredentials;
         }
 
         RateLimiter::clear($throttleKey);
+
+        // Com a senha errada o bloqueio não aparece (acima): ele não pode vazar para quem não sabe a senha
+        $user = User::where('email', $email)->firstOrFail();
+
+        if ($user->isBlocked()) {
+            return LoginResult::Blocked;
+        }
+
+        Auth::login($user);
 
         return LoginResult::Success;
     }

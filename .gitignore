@@ -25,5 +25,5 @@ Thumbs.db
 /src/.zed
 /src/storage/framework/phpstan
 
-# Claude Code (config local)
-/.claude/
+# Claude Code: as skills são versionadas; o settings.json tem preferências pessoais (modelo, atribuição)
+/.claude/settings.json

@@ -30,7 +30,21 @@ function attemptLogin(string $email, string $password): TestResponse
 }
 
 /**
+ * Creates a user who already replaced the temporary password, already logged in.
+ * This is the regular administrator: free to use every page of the system.
+ */
+function signIn(): User
+{
+    $user = User::factory()->passwordChanged()->create();
+
+    actingAs($user);
+
+    return $user;
+}
+
+/**
  * Creates a user still on the temporary password, already logged in.
+ * The system only lets them reach the first-access page.
  */
 function signInWithTemporaryPassword(): User
 {
@@ -53,6 +67,21 @@ function submitNewPassword(string $password, ?string $confirmation = null): Test
         'password' => $password,
         'password_confirmation' => $confirmation ?? $password,
     ]);
+}
+
+/**
+ * Valid data for the user form: each test overrides only the field it is about.
+ *
+ * @param  array<string, string|null>  $overrides
+ * @return array<string, string|null>
+ */
+function userFormData(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'João Silva',
+        'email' => 'joao@example.com',
+        'password' => 'temporary-pass',
+    ], $overrides);
 }
 
 /**

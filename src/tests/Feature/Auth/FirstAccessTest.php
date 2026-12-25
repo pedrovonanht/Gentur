@@ -3,7 +3,6 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\get;
 
@@ -29,7 +28,7 @@ describe('first-access page', function () {
     });
 
     it('sends users who already changed their password home', function () {
-        actingAs(User::factory()->passwordChanged()->create());
+        signIn();
 
         get('/first-access')->assertRedirect('/');
     });

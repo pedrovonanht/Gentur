@@ -3,8 +3,10 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -12,7 +14,9 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
+
+    public const BLOCKED_MESSAGE = 'Usuário bloqueado. Procure um administrador.';
 
     /**
      * The attributes that are mass assignable.
@@ -55,7 +59,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            'blocked_at' => 'datetime',
         ];
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null;
+    }
+
+    /**
+     * Bloqueado tem prioridade: quem está bloqueado não importa se já trocou a senha.
+     */
+    public function status(): UserStatus
+    {
+        return match (true) {
+            $this->isBlocked() => UserStatus::Blocked,
+            $this->must_change_password => UserStatus::Pending,
+            default => UserStatus::Active,
+        };
     }
 
     public function firstName(): string

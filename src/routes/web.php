@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -9,7 +10,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'not.blocked'])->group(function () {
     // Fora dos subgrupos abaixo: quem usa a senha provisória também pode sair
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
@@ -22,5 +23,12 @@ Route::middleware('auth')->group(function () {
     // Só quem já trocou a senha: as telas do sistema entram aqui
     Route::middleware('password.changed')->group(function () {
         Route::view('/', 'home')->name('home');
+
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/block', [UserController::class, 'block'])->name('users.block');
+        Route::patch('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 });
