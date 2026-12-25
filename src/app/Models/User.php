@@ -25,6 +25,15 @@ class User extends Authenticatable
     ];
 
     /**
+     * Valores padrão em memória, iguais aos do banco: todo usuário novo começa com a senha provisória.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'must_change_password' => true,
+    ];
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
@@ -44,6 +53,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
         ];
     }
 }
