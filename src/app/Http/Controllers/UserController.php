@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\UserStatus;
 use App\Http\Requests\Users\UserRequest;
 use App\Models\User;
+use App\Services\Users\BlockUserResult;
+use App\Services\Users\DeleteUserResult;
 use App\Services\Users\UserService;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,5 +52,32 @@ class UserController extends Controller
         );
 
         return redirect()->route('users.index');
+    }
+
+    public function block(User $user, #[CurrentUser] User $admin): RedirectResponse
+    {
+        $result = $this->userService->block($admin, $user);
+
+        return match ($result) {
+            BlockUserResult::Blocked => redirect()->route('users.index'),
+            BlockUserResult::CannotBlockYourself => abort(403, 'Você não pode bloquear a si mesmo.'),
+        };
+    }
+
+    public function unblock(User $user): RedirectResponse
+    {
+        $this->userService->unblock($user);
+
+        return redirect()->route('users.index');
+    }
+
+    public function destroy(User $user, #[CurrentUser] User $admin): RedirectResponse
+    {
+        $result = $this->userService->delete($admin, $user);
+
+        return match ($result) {
+            DeleteUserResult::Deleted => redirect()->route('users.index'),
+            DeleteUserResult::CannotDeleteYourself => abort(403, 'Você não pode deletar a si mesmo.'),
+        };
     }
 }

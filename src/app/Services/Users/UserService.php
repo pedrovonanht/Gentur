@@ -50,6 +50,36 @@ class UserService
         $user->save();
     }
 
+    public function block(User $admin, User $user): BlockUserResult
+    {
+        if ($admin->is($user)) {
+            return BlockUserResult::CannotBlockYourself;
+        }
+
+        $user->blocked_at = now();
+        $user->save();
+
+        return BlockUserResult::Blocked;
+    }
+
+    public function unblock(User $user): void
+    {
+        $user->blocked_at = null;
+        $user->save();
+    }
+
+    public function delete(User $admin, User $user): DeleteUserResult
+    {
+        if ($admin->is($user)) {
+            return DeleteUserResult::CannotDeleteYourself;
+        }
+
+        // Soft delete: a linha continua no banco, só ganha deleted_at (preserva futuros logs de auditoria)
+        $user->delete();
+
+        return DeleteUserResult::Deleted;
+    }
+
     /**
      * Mesma regra de User::status(): bloqueado tem prioridade sobre pendente.
      *

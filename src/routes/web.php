@@ -27,5 +27,8 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/block', [UserController::class, 'block'])->name('users.block');
+        Route::patch('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 });
