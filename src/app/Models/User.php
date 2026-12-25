@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -55,5 +56,26 @@ class User extends Authenticatable
             'password' => 'hashed',
             'must_change_password' => 'boolean',
         ];
+    }
+
+    public function firstName(): string
+    {
+        return Str::of($this->name)->trim()->before(' ')->toString();
+    }
+
+    /**
+     * Primeira letra do primeiro e do último nome, em maiúsculas (ex.: "PQ").
+     */
+    public function initials(): string
+    {
+        $names = Str::of($this->name)->trim()->explode(' ');
+
+        $initials = Str::substr((string) $names->first(), 0, 1);
+
+        if ($names->count() > 1) {
+            $initials .= Str::substr((string) $names->last(), 0, 1);
+        }
+
+        return Str::upper($initials);
     }
 }
