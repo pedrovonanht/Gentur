@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use App\Services\Auth\LoginResult;
 use App\Services\Auth\LoginService;
 use Illuminate\Contracts\View\View;
@@ -37,6 +38,7 @@ class LoginController extends Controller
 
         $message = match ($result) {
             LoginResult::InvalidCredentials => 'E-mail ou senha incorretos.',
+            LoginResult::Blocked => User::BLOCKED_MESSAGE,
             LoginResult::TooManyAttempts => 'Muitas tentativas. Tente novamente em alguns minutos.',
         };
 

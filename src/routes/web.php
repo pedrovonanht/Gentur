@@ -9,7 +9,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'not.blocked'])->group(function () {
     // Fora dos subgrupos abaixo: quem usa a senha provisória também pode sair
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 

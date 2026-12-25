@@ -16,6 +16,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    public const BLOCKED_MESSAGE = 'Usuário bloqueado. Procure um administrador.';
+
     /**
      * The attributes that are mass assignable.
      *
