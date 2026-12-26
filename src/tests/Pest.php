@@ -85,6 +85,29 @@ function userFormData(array $overrides = []): array
 }
 
 /**
+ * Valid data for the vehicle form: each test overrides only the field it is about.
+ * The amenities are the checked boxes, sent as a list.
+ *
+ * @param  array<string, string|list<string>|null>  $overrides
+ * @return array<string, string|list<string>|null>
+ */
+function vehicleFormData(array $overrides = []): array
+{
+    return array_merge([
+        'prefix' => '202',
+        'name' => 'Ônibus Trucado 125',
+        'plate' => 'IVS-2622',
+        'model' => 'MarcoPolo',
+        'chassis' => 'Scania',
+        'capacity' => '45',
+        'type' => 'bus',
+        'seat_type' => 'semi_sleeper',
+        'year' => '2006',
+        'amenities' => ['internet', 'wc'],
+    ], $overrides);
+}
+
+/**
  * Fails the password five times in a row, enough to block further attempts.
  */
 function lockOut(string $email): void

@@ -14,6 +14,9 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-menu: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
 
+    /* A tabela de veículos (8 colunas do Figma) só cabe a partir daqui; abaixo disso a lista vira linhas */
+    --breakpoint-wide: 82.5rem;
+
     /* Cores do design (Figma) */
     --color-primary: #593e75;
     --color-heading: #383838;
@@ -24,6 +27,14 @@
     --color-on-primary: #f2f2f2;
     --color-ground: #e9e9e9;
     --color-sidebar-active: rgb(56 92 111 / 0.28);
+    --color-row-active: #f1eef6;
+    --color-edit-action: #504773;
+    --color-danger: #c53030;
+}
+
+/* Colunas da tabela de veículos no desktop (as 8 colunas do Figma). Usada no cabeçalho e em cada linha */
+@utility vehicle-columns {
+    grid-template-columns: 143px 155px 175px 146px 180px 154px 1fr 31px;
 }
 
 /* Esconde elementos do Alpine até ele iniciar (evita o menu piscar aberto) */

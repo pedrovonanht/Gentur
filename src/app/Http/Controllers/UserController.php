@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserStatus;
 use App\Http\Requests\Users\UserRequest;
+use App\Http\Resources\Users\UserRecordResource;
 use App\Models\User;
 use App\Services\Users\BlockUserResult;
 use App\Services\Users\DeleteUserResult;
 use App\Services\Users\UserService;
+use App\Support\CrudPanelState;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +30,7 @@ class UserController extends Controller
             'users' => $this->userService->list($search, $status)->withQueryString(),
             'search' => $search,
             'status' => $status,
+            'panelState' => $this->panelState($request),
         ]);
     }
 
@@ -79,5 +82,33 @@ class UserController extends Controller
             DeleteUserResult::Deleted => redirect()->route('users.index')->with('success', 'Usuário deletado.'),
             DeleteUserResult::CannotDeleteYourself => abort(403, 'Você não pode deletar a si mesmo.'),
         };
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function panelState(Request $request): array
+    {
+        $editedUser = $this->userBeingEdited($request);
+        $editedRecord = $editedUser ? UserRecordResource::make($editedUser)->resolve() : null;
+
+        return CrudPanelState::make(
+            $request,
+            route('users.store'),
+            UserRecordResource::blankValues(),
+            $editedRecord,
+        );
+    }
+
+    // O formulário de edição leva o id do usuário no campo oculto "user_id" (ver o painel na view)
+    private function userBeingEdited(Request $request): ?User
+    {
+        $editedId = $request->old('user_id');
+
+        if (! is_numeric($editedId)) {
+            return null;
+        }
+
+        return User::find($editedId);
     }
 }
