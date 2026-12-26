@@ -1,4 +1,16 @@
-// Estado das telas de cadastro com painel lateral (hoje usuários; veículos e motoristas vão reaproveitar).
+// Copia os valores do formulário. Listas (ex.: comodidades marcadas) são copiadas à parte:
+// sem isso, marcar uma caixa alteraria o modelo em branco e o registro da linha.
+function copyFormValues(values) {
+  const copy = {};
+
+  for (const [field, value] of Object.entries(values)) {
+    copy[field] = Array.isArray(value) ? [...value] : value;
+  }
+
+  return copy;
+}
+
+// Estado das telas de cadastro com painel lateral (usuários e veículos; motoristas vão reaproveitar).
 // A página Blade entrega o estado inicial: createUrl, os campos em branco (blank) e,
 // quando o formulário volta com erro de validação, o painel já aberto (open, item, values).
 export default function crudPage({
@@ -11,7 +23,7 @@ export default function crudPage({
   return {
     panelOpen: open,
     editing: item, // null = criando; senão o registro { id, label, updateUrl, deleteUrl, values }
-    form: { ...blank, ...values }, // valores dos campos do formulário
+    form: copyFormValues({ ...blank, ...values }), // valores dos campos do formulário
     deleting: null, // registro que aguarda a confirmação da exclusão
 
     get formAction() {
@@ -20,13 +32,13 @@ export default function crudPage({
 
     openCreate() {
       this.editing = null;
-      this.form = { ...blank };
+      this.form = copyFormValues(blank);
       this.panelOpen = true;
     },
 
     openEdit(record) {
       this.editing = record;
-      this.form = { ...blank, ...record.values };
+      this.form = copyFormValues({ ...blank, ...record.values });
       this.panelOpen = true;
     },
 
