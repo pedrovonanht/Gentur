@@ -23,12 +23,16 @@
     ];
 
     $statusOptions = collect(UserStatus::cases())->mapWithKeys(fn (UserStatus $case) => [$case->value => $case->label()])->all();
+
+    $filterGroups = [
+        ['param' => 'status', 'title' => 'Status', 'options' => $statusOptions, 'current' => $status?->value],
+    ];
 @endphp
 
 <x-layouts.admin title="Usuários">
     <x-slot:toolbar>
         <x-add-button>Adicionar usuário</x-add-button>
-        <x-filter-menu param="status" :options="$statusOptions" :current="$status?->value" />
+        <x-filter-menu :groups="$filterGroups" />
         <x-search-input placeholder="Pesquisar usuário" :value="$search" :filters="['status' => $status?->value]" />
     </x-slot:toolbar>
 
