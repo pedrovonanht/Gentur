@@ -26,5 +26,11 @@ jobs:
           path: src/vendor
           key: composer-${{ hashFiles('src/composer.lock') }}
 
-      # Prepara tudo (imagem, vendor, .env, Postgres saudável, banco gentur_test) e roda o Pest.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      # Prepara tudo (imagem, vendor, .env, Postgres saudável, banco gentur_test) e roda o Vitest e o Pest.
       - run: ./test

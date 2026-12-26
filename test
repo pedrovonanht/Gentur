@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
 # Suíte de testes completa, do zero e num só comando (igual local e no CI): ./test
-# Prepara o que precisa (imagem, vendor, .env, Postgres saudável e o banco gentur_test)
-# e só então roda o Pest. Nada de subir containers à mão nem de adivinhar a ordem.
+# Prepara o que precisa (imagem, vendor, .env, Postgres saudável e o banco gentur_test),
+# roda os testes de JS (Vitest, no host) e só então o Pest. Nada de subir containers à mão nem de adivinhar a ordem.
 # Para focar num teste já com o ambiente pronto: ./in vendor/bin/pest --filter "texto do teste"
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 ./setup.sh --minimal
+echo
+
+# O script "prepare" do npm instala o husky (hooks de commit), inútil aqui.
+if [ ! -x src/node_modules/.bin/vitest ]; then
+  HUSKY=0 npm --prefix src ci
+  echo
+fi
+
+npm --prefix src run test:js
 echo
 
 exec ./in composer test

@@ -32,8 +32,11 @@ Config em `src/eslint.config.js` (flat config, `eslint-config-prettier` por últ
 | --- | --- |
 | Suíte completa, do zero (a mesma do CI) | `./test` |
 | Um teste só (ambiente já preparado) | `./in vendor/bin/pest --filter "texto do teste"` |
+| Só os testes unitários de JS (Vitest, no host) | `npm --prefix src run test:js` |
 
-`./test` prepara tudo (imagem, vendor, `.env`, Postgres saudável, banco `gentur_test`) e roda o Pest. Rode-o antes de dar a tarefa por terminada.
+`./test` prepara tudo (imagem, vendor, `.env`, Postgres saudável, banco `gentur_test`) e roda o Vitest e o Pest. Rode-o antes de dar a tarefa por terminada.
+
+Os testes de JS ficam em `src/tests/js/unit/` e cobrem a lógica dos componentes Alpine de `src/resources/js/` (`*.test.js`, com `import` explícito de `vitest`).
 
 ### Estilo dos testes
 

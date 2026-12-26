@@ -15,4 +15,8 @@ export default defineConfig({
       ignored: ["**/storage/framework/views/**"],
     },
   },
+  test: {
+    include: ["tests/js/unit/**/*.test.js"],
+    environment: "node",
+  },
 });

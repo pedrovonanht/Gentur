@@ -5,12 +5,13 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "format:fix": "prettier --write resources/js vite.config.js",
-        "format:check": "prettier --check resources/js vite.config.js",
+        "format:fix": "prettier --write resources/js tests/js vite.config.js",
+        "format:check": "prettier --check resources/js tests/js vite.config.js",
         "prepare": "cd .. && husky .husky",
         "commit": "cz",
         "lint:check": "eslint .",
-        "lint:fix": "eslint . --fix"
+        "lint:fix": "eslint . --fix",
+        "test:js": "vitest run"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.3.0",

@@ -6,7 +6,7 @@ export default [
   { ignores: ["vendor/**", "node_modules/**", "public/**", "storage/**", "bootstrap/cache/**"] },
   js.configs.recommended,
   {
-    files: ["resources/js/**/*.js"],
+    files: ["resources/js/**/*.js", "tests/js/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
