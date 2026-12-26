@@ -1,27 +1,7 @@
 @use('App\Enums\UserStatus')
+@use('App\Http\Resources\Users\UserRecordResource')
 
 @php
-    // Dados de um usuário para o painel de edição e o modal de exclusão
-    $editData = fn (int|string $id, string $name, string $email) => [
-        'id' => $id,
-        'label' => $name,
-        'updateUrl' => route('users.update', $id),
-        'deleteUrl' => route('users.destroy', $id),
-        'values' => ['name' => $name, 'email' => $email],
-    ];
-
-    // Se o formulário voltou com erro, o painel reabre no mesmo modo (criando ou editando) com o que foi digitado
-    $reopenPanel = $errors->any();
-    $editedId = old('user_id');
-
-    $panelState = [
-        'createUrl' => route('users.store'),
-        'blank' => ['name' => '', 'email' => '', 'password' => ''],
-        'open' => $reopenPanel,
-        'item' => $reopenPanel && $editedId ? $editData($editedId, old('name', ''), old('email', '')) : null,
-        'values' => $reopenPanel ? ['name' => old('name', ''), 'email' => old('email', '')] : [],
-    ];
-
     $statusOptions = UserStatus::options();
 
     $filterGroups = [
@@ -47,7 +27,7 @@
             <ul>
                 @forelse ($users as $user)
                     {{-- "record" guarda os dados da linha para os itens do menu abrirem o painel e o modal --}}
-                    <li x-data="{ record: @js($editData($user->id, $user->name, $user->email)) }" class="grid min-h-[67px] grid-cols-[1fr_31px] items-center gap-x-2 border-b border-line py-3 md:grid-cols-[268px_1fr_31px] md:gap-x-0">
+                    <li x-data="{ record: @js(UserRecordResource::make($user)->resolve()) }" class="grid min-h-[67px] grid-cols-[1fr_31px] items-center gap-x-2 border-b border-line py-3 md:grid-cols-[268px_1fr_31px] md:gap-x-0">
                         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base leading-6 text-muted">
                             <span>{{ $user->name }}</span>
                             <x-user-status-badge :status="$user->status()" />

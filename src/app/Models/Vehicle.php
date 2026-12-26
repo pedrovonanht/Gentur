@@ -8,6 +8,10 @@ use Database\Factories\VehicleFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property VehicleType $type
+ * @property SeatType $seat_type
+ */
 class Vehicle extends Model
 {
     /** @use HasFactory<VehicleFactory> */

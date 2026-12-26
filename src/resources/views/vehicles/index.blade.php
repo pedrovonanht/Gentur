@@ -1,7 +1,7 @@
 @use('App\Enums\Amenity')
 @use('App\Enums\SeatType')
 @use('App\Enums\VehicleType')
-@use('App\Models\Vehicle')
+@use('App\Http\Resources\Vehicles\VehicleRecordResource')
 @use('Illuminate\Support\Str')
 
 @php
@@ -15,68 +15,6 @@
 
     // Nome curto do tipo, para a lista no celular: só a primeira palavra (Ônibus Rodoviário → Ônibus)
     $shortTypeName = fn (VehicleType $type) => Str::before($type->label(), ' ');
-
-    // Como o veículo aparece nos menus e no modal de exclusão
-    $vehicleLabel = fn (string $prefix, string $name) => "{$prefix} - {$name}";
-
-    // Valores dos campos do formulário para um veículo salvo. A placa vai com hífen, como é exibida
-    $formValuesOf = fn (Vehicle $vehicle) => [
-        'prefix' => $vehicle->prefix,
-        'name' => $vehicle->name,
-        'plate' => $vehicle->formattedPlate(),
-        'model' => $vehicle->model,
-        'chassis' => $vehicle->chassis,
-        'capacity' => $vehicle->capacity,
-        'type' => $vehicle->type->value,
-        'seat_type' => $vehicle->seat_type->value,
-        'year' => $vehicle->year,
-        'amenities' => $vehicle->amenities ?? [],
-    ];
-
-    // Dados de um veículo para o painel de edição e o modal de exclusão
-    $editData = fn (int|string $id, string $label, array $values) => [
-        'id' => $id,
-        'label' => $label,
-        'updateUrl' => route('vehicles.update', $id),
-        'deleteUrl' => route('vehicles.destroy', $id),
-        'values' => $values,
-    ];
-
-    // Se o formulário voltou com erro, o painel reabre no mesmo modo (criando ou editando) com o que foi digitado
-    $reopenPanel = $errors->any();
-    $editedId = old('vehicle_id');
-
-    $oldValues = [
-        'prefix' => old('prefix', ''),
-        'name' => old('name', ''),
-        'plate' => old('plate', ''),
-        'model' => old('model', ''),
-        'chassis' => old('chassis', ''),
-        'capacity' => old('capacity', ''),
-        'type' => old('type', ''),
-        'seat_type' => old('seat_type', ''),
-        'year' => old('year', ''),
-        'amenities' => old('amenities', []),
-    ];
-
-    $panelState = [
-        'createUrl' => route('vehicles.store'),
-        'blank' => [
-            'prefix' => '',
-            'name' => '',
-            'plate' => '',
-            'model' => '',
-            'chassis' => '',
-            'capacity' => '',
-            'type' => '',
-            'seat_type' => '',
-            'year' => '',
-            'amenities' => [],
-        ],
-        'open' => $reopenPanel,
-        'item' => $reopenPanel && $editedId ? $editData($editedId, $vehicleLabel($oldValues['prefix'], $oldValues['name']), $oldValues) : null,
-        'values' => $reopenPanel ? $oldValues : [],
-    ];
 
     $amenitiesError = $errors->first('amenities') ?: $errors->first('amenities.*');
 @endphp
@@ -106,10 +44,14 @@
 
             <ul class="overflow-hidden rounded-[5px] bg-white shadow-[0_0_9px_rgba(0,0,0,0.1)] wide:overflow-visible wide:rounded-none wide:shadow-none">
                 @forelse ($vehicles as $vehicle)
+                    @php
+                        $record = VehicleRecordResource::make($vehicle)->resolve();
+                    @endphp
+
                     {{-- "record" guarda os dados da linha para os botões abrirem o painel e o modal.
                          Só uma linha fica deslizada por vez; Esc e clique fora fecham --}}
                     <li
-                        x-data="swipeRow({ record: @js($editData($vehicle->id, $vehicleLabel($vehicle->prefix, $vehicle->name), $formValuesOf($vehicle))) })"
+                        x-data="swipeRow({ record: @js($record) })"
                         @swipe-row-opened.window="closeIfAnotherOpened($event.detail)"
                         @keydown.escape.window="close()"
                         @click.outside="close()"
@@ -121,7 +63,7 @@
                                 <button
                                     type="button"
                                     @click="close(); openEdit(record)"
-                                    aria-label="Editar {{ $vehicleLabel($vehicle->prefix, $vehicle->name) }}"
+                                    aria-label="Editar {{ $record['label'] }}"
                                     class="flex w-16 cursor-pointer flex-col items-center justify-center gap-1.5 bg-edit-action text-xs font-medium text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                                 >
                                     <x-icon name="edit" class="size-[21px] brightness-0 invert" />
@@ -131,7 +73,7 @@
                                 <button
                                     type="button"
                                     @click="close(); askDelete(record)"
-                                    aria-label="Deletar {{ $vehicleLabel($vehicle->prefix, $vehicle->name) }}"
+                                    aria-label="Deletar {{ $record['label'] }}"
                                     class="flex w-16 cursor-pointer flex-col items-center justify-center gap-1.5 bg-danger text-xs font-medium text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                                 >
                                     <x-icon name="trash" class="size-[21px] brightness-0 invert" />
@@ -173,7 +115,7 @@
                             <span class="truncate text-base leading-6 text-muted">{{ $vehicle->capacity }}</span>
                             <span class="truncate text-base leading-6 text-muted">{{ $vehicle->year }}</span>
 
-                            <x-action-menu :label="$vehicleLabel($vehicle->prefix, $vehicle->name)">
+                            <x-action-menu :label="$record['label']">
                                 <x-action-menu.item icon="edit" label="Editar veículo" @click="open = false; openEdit(record)" />
                                 <x-action-menu.item icon="trash" label="Deletar veículo" @click="open = false; askDelete(record)" />
                             </x-action-menu>

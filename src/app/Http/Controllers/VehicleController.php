@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\SeatType;
 use App\Enums\VehicleType;
 use App\Http\Requests\Vehicles\VehicleRequest;
+use App\Http\Resources\Vehicles\VehicleRecordResource;
 use App\Models\Vehicle;
 use App\Services\Vehicles\VehicleService;
+use App\Support\CrudPanelState;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +30,7 @@ class VehicleController extends Controller
             'search' => $search,
             'type' => $type,
             'seatType' => $seatType,
+            'panelState' => $this->panelState($request),
         ]);
     }
 
@@ -50,5 +53,33 @@ class VehicleController extends Controller
         $this->vehicleService->delete($vehicle);
 
         return redirect()->route('vehicles.index')->with('success', 'Veículo deletado.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function panelState(Request $request): array
+    {
+        $editedVehicle = $this->vehicleBeingEdited($request);
+        $editedRecord = $editedVehicle ? VehicleRecordResource::make($editedVehicle)->resolve() : null;
+
+        return CrudPanelState::make(
+            $request,
+            route('vehicles.store'),
+            VehicleRecordResource::blankValues(),
+            $editedRecord,
+        );
+    }
+
+    // O formulário de edição leva o id do veículo no campo oculto "vehicle_id" (ver o painel na view)
+    private function vehicleBeingEdited(Request $request): ?Vehicle
+    {
+        $editedId = $request->old('vehicle_id');
+
+        if (! is_numeric($editedId)) {
+            return null;
+        }
+
+        return Vehicle::find($editedId);
     }
 }
