@@ -3,6 +3,10 @@
 {{-- Painel à direita: 430px no desktop, tela cheia no celular.
      Usa panelOpen e closePanel() do x-data da página (ver resources/js/crud-page.js).
      Slots: o conteúdo (campos), "action" (ícone ao lado do título) e "footer" (botões) --}}
+
+{{-- Camada transparente atrás do painel: clicar fora dele fecha (como no filtro) --}}
+<div x-show="panelOpen" x-cloak @click="closePanel()" aria-hidden="true" class="fixed inset-0 z-50"></div>
+
 <div
     x-show="panelOpen"
     x-cloak
