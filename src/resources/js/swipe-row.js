@@ -5,13 +5,8 @@ const ACTIONS_WIDTH = 128; // dois botões de 64px
 const OPEN_THRESHOLD = 40; // quanto precisa deslizar para a linha abrir
 const TAP_TOLERANCE = 5; // movimento menor que isso ainda conta como toque
 
-let rowsCreated = 0; // dá um número a cada linha, para elas se reconhecerem no aviso "abri"
-
 export default function swipeRow({ record }) {
-  rowsCreated += 1;
-
   return {
-    id: rowsCreated,
     record, // dados da linha, entregues aos botões de editar e deletar
     revealed: false, // botões de ação à mostra
     dragOffset: null, // posição da linha durante o arraste; null = sem arraste
@@ -19,13 +14,18 @@ export default function swipeRow({ record }) {
     startOffset: 0,
     moved: false,
 
-    // Posição da linha: acompanha o dedo no arraste; parada, fica aberta ou fechada
+    // Onde a linha fica parada: aberta (botões à mostra) ou fechada
+    get restingOffset() {
+      return this.revealed ? -ACTIONS_WIDTH : 0;
+    },
+
+    // Posição da linha: acompanha o dedo no arraste; parada, fica no repouso
     get offset() {
       if (this.dragOffset !== null) {
         return this.dragOffset;
       }
 
-      return this.revealed ? -ACTIONS_WIDTH : 0;
+      return this.restingOffset;
     },
 
     get rowStyle() {
@@ -39,7 +39,7 @@ export default function swipeRow({ record }) {
       }
 
       this.startX = event.clientX;
-      this.startOffset = this.revealed ? -ACTIONS_WIDTH : 0;
+      this.startOffset = this.restingOffset;
       this.moved = false;
       this.dragOffset = this.startOffset;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -66,13 +66,7 @@ export default function swipeRow({ record }) {
       }
 
       if (this.moved) {
-        const distanceOpened = this.startOffset - this.dragOffset;
-        const wasClosed = !this.revealed;
-
-        // Fechada: abre se deslizou o bastante. Aberta: fecha se puxou de volta o bastante
-        this.revealed = wasClosed
-          ? distanceOpened >= OPEN_THRESHOLD
-          : distanceOpened > -OPEN_THRESHOLD;
+        this.revealed = this.endsOpenAfterDrag();
       }
 
       this.dragOffset = null;
@@ -82,6 +76,18 @@ export default function swipeRow({ record }) {
       }
     },
 
+    // Fechada: abre se deslizou para a esquerda o bastante.
+    // Aberta: continua aberta, a menos que tenha sido puxada de volta o bastante.
+    endsOpenAfterDrag() {
+      if (this.revealed) {
+        const pulledBack = this.dragOffset - this.startOffset;
+        return pulledBack < OPEN_THRESHOLD;
+      }
+
+      const slidLeft = this.startOffset - this.dragOffset;
+      return slidLeft >= OPEN_THRESHOLD;
+    },
+
     // Um toque (sem arraste) abre ou fecha. O clique que termina um arraste é ignorado
     tap() {
       if (this.moved) {
@@ -89,14 +95,14 @@ export default function swipeRow({ record }) {
         return;
       }
 
-      this.revealed = !this.revealed;
-
       if (this.revealed) {
-        this.announceOpened();
+        this.close();
+      } else {
+        this.reveal();
       }
     },
 
-    // Quem chega aqui por Tab não vê os botões: abre a linha para eles aparecerem
+    // Abre a linha. Também é o que acontece quando o foco chega por Tab nos botões escondidos
     reveal() {
       this.revealed = true;
       this.announceOpened();
@@ -109,12 +115,12 @@ export default function swipeRow({ record }) {
     // Só uma linha fica aberta: as outras ouvem este aviso e fecham
     announceOpened() {
       window.dispatchEvent(
-        new CustomEvent("swipe-row-opened", { detail: this.id }),
+        new CustomEvent("swipe-row-opened", { detail: this.$root }),
       );
     },
 
-    closeIfAnotherOpened(openedRowId) {
-      if (openedRowId !== this.id) {
+    closeIfAnotherOpened(openedRow) {
+      if (openedRow !== this.$root) {
         this.revealed = false;
       }
     },
