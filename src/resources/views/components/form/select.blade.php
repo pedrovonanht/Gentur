@@ -1,6 +1,6 @@
-@props(['name', 'label'])
+@props(['name', 'label', 'options'])
 
-{{-- Lista de escolha: mesmo visual do x-form.input, com a seta do design. As <option> vão no slot --}}
+{{-- Lista de escolha: mesmo visual do x-form.input, com a seta do design. "options" é valor => rótulo; a primeira opção, vazia, é "Selecione" --}}
 <div>
     <label for="{{ $name }}" class="block text-sm leading-4 text-muted">{{ $label }}</label>
 
@@ -14,7 +14,10 @@
                 'border-line' => ! $errors->has($name),
             ]) }}
         >
-            {{ $slot }}
+            <option value="">Selecione</option>
+            @foreach ($options as $optionValue => $optionLabel)
+                <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
+            @endforeach
         </select>
 
         <x-icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-6 -translate-y-1/2" />

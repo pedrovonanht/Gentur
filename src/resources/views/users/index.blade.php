@@ -80,79 +80,25 @@
 
         {{ $users->links('partials.pagination') }}
 
-        {{-- Cadastro e edição usam o mesmo formulário; na edição ele vira PUT /users/{id} --}}
-        <form method="POST" :action="formAction">
-            @csrf
+        <x-crud.form-panel title="Usuário" delete-label="Deletar usuário" id-field="user_id">
+            <div class="flex flex-col gap-5">
+                <x-form.input name="name" label="Nome completo:" x-model="form.name" required />
+                <x-form.input name="email" label="E-mail:" type="email" x-model="form.email" required />
+                <x-form.input
+                    name="password"
+                    label="Senha provisória:"
+                    type="password"
+                    x-model="form.password"
+                    x-bind:required="! editing"
+                    x-bind:placeholder="editing ? 'Deixe em branco para manter a atual' : ''"
+                    autocomplete="new-password"
+                    minlength="8"
+                />
+            </div>
+        </x-crud.form-panel>
 
-            <template x-if="editing">
-                <div>
-                    <input type="hidden" name="_method" value="PUT">
-                    <input type="hidden" name="user_id" :value="editing.id">
-                </div>
-            </template>
-
-            <x-side-panel title="Usuário">
-                <x-slot:action>
-                    <button x-show="editing" type="button" @click="askDelete(editing)" aria-label="Deletar usuário" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
-                        <x-icon name="trash-panel" class="size-[21px]" />
-                    </button>
-                </x-slot:action>
-
-                <div class="flex flex-col gap-5">
-                    <x-form.input name="name" label="Nome completo:" x-model="form.name" autocomplete="off" required />
-                    <x-form.input name="email" label="E-mail:" type="email" x-model="form.email" autocomplete="off" required />
-                    <x-form.input
-                        name="password"
-                        label="Senha provisória:"
-                        type="password"
-                        x-model="form.password"
-                        x-bind:required="! editing"
-                        x-bind:placeholder="editing ? 'Deixe em branco para manter a atual' : ''"
-                        autocomplete="new-password"
-                        minlength="8"
-                    />
-                </div>
-
-                <x-slot:footer>
-                    <button
-                        type="submit"
-                        x-text="editing ? 'Salvar alterações' : 'Finalizar cadastro'"
-                        class="h-[38px] cursor-pointer rounded-[5px] bg-primary text-base text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    ></button>
-                    <button
-                        type="button"
-                        @click="closePanel()"
-                        class="h-[38px] cursor-pointer rounded-[5px] border border-ink bg-white text-base text-ink hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                        Cancelar
-                    </button>
-                </x-slot:footer>
-            </x-side-panel>
-        </form>
-
-        <x-confirm-modal show="deleting" title="Deletar usuário">
-            Tem certeza que deseja deletar <strong class="font-medium text-heading" x-text="deleting?.label"></strong>?
+        <x-crud.delete-modal title="Deletar usuário">
             Ele não poderá mais entrar no sistema.
-
-            <x-slot:actions>
-                <form method="POST" :action="deleting?.deleteUrl">
-                    @csrf
-                    @method('DELETE')
-                    <button
-                        type="submit"
-                        class="h-[38px] w-full cursor-pointer rounded-[5px] bg-primary text-base text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                        Deletar
-                    </button>
-                </form>
-                <button
-                    type="button"
-                    @click="cancelDelete()"
-                    class="h-[38px] cursor-pointer rounded-[5px] border border-ink bg-white text-base text-ink hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                    Cancelar
-                </button>
-            </x-slot:actions>
-        </x-confirm-modal>
+        </x-crud.delete-modal>
     </div>
 </x-layouts.admin>

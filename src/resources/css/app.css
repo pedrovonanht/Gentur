@@ -32,6 +32,11 @@
     --color-danger: #c53030;
 }
 
+/* Colunas da tabela de veículos no desktop (as 8 colunas do Figma). Usada no cabeçalho e em cada linha */
+@utility vehicle-columns {
+    grid-template-columns: 143px 155px 175px 146px 180px 154px 1fr 31px;
+}
+
 /* Esconde elementos do Alpine até ele iniciar (evita o menu piscar aberto) */
 [x-cloak] {
     display: none !important;
