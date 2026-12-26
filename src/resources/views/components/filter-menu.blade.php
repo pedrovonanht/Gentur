@@ -13,7 +13,7 @@
 
 {{-- Painel de filtros sobre um fundo escurecido. Escolher não filtra: só o botão "Aplicar" envia (GET), e isso volta à página 1.
      Cada grupo é uma lista com: 'param' (nome na URL), 'title', 'options' (valor => rótulo) e 'current' (valor ativo ou null) --}}
-<div x-data="filterMenu(@js($initialChoices))" @keydown.escape.window="if (open) close()" :class="{ 'z-[45]': open }" class="relative">
+<div x-data="filterMenu(@js($initialChoices))" @keydown.escape.window="if (open) close()" :class="{ 'z-[45]': raised }" class="relative">
     <div x-show="open" x-cloak x-transition.opacity @click="close()" aria-hidden="true" class="fixed inset-0 bg-black/40"></div>
 
     <button
