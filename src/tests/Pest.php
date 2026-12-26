@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
@@ -105,6 +107,55 @@ function vehicleFormData(array $overrides = []): array
         'year' => '2006',
         'amenities' => ['internet', 'wc'],
     ], $overrides);
+}
+
+/**
+ * Valid data for the driver form: each test overrides only the field it is about.
+ * Dates come as the browser sends them (YYYY-MM-DD); CPF, ZIP code and phone come with the mask.
+ * The license fields only matter while has_license is '1'.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function driverFormData(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'Carlos Roberto',
+        'birth_date' => '1990-05-20',
+        'registration_number' => '123456',
+        'cpf' => '529.982.247-25',
+        'rg' => '2130204437',
+        'zip_code' => '96010-000',
+        'street' => 'Rua Major Cícero de Goes Monteiro',
+        'number' => '1056',
+        'city' => 'Pelotas',
+        'state' => 'RS',
+        'email' => 'carlos.r@example.com',
+        'phone' => '(53) 99999-8888',
+        'has_license' => '1',
+        'license_category' => 'D',
+        'license_number' => '12345678901',
+        'license_expires_at' => '2030-12-31',
+    ], $overrides);
+}
+
+/**
+ * A profile photo ready to be sent in a form. It is a fake file (no GD needed), reported as JPEG.
+ */
+function fakeDriverPhoto(int $kilobytes = 100): UploadedFile
+{
+    return UploadedFile::fake()->create('foto.jpg', $kilobytes, 'image/jpeg');
+}
+
+/**
+ * Puts a photo file on the fake public disk, as if an earlier upload had saved it, and returns its path.
+ * Call Storage::fake('public') first.
+ */
+function storedDriverPhoto(string $path = 'drivers/photos/antiga.jpg'): string
+{
+    Storage::disk('public')->put($path, 'photo-content');
+
+    return $path;
 }
 
 /**
