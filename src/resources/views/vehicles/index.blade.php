@@ -5,19 +5,8 @@
 @use('Illuminate\Support\Str')
 
 @php
-    $typeOptions = collect(VehicleType::cases())->mapWithKeys(fn (VehicleType $case) => [$case->value => $case->label()])->all();
-    $seatTypeOptions = collect(SeatType::cases())->mapWithKeys(fn (SeatType $case) => [$case->value => $case->label()])->all();
-
-    // Ordem das comodidades no design (Geladeira vem antes de Calefação)
-    $amenitiesInDesignOrder = [
-        Amenity::Internet,
-        Amenity::Wc,
-        Amenity::PowerOutlet,
-        Amenity::AirConditioning,
-        Amenity::Fridge,
-        Amenity::Heating,
-        Amenity::Video,
-    ];
+    $typeOptions = VehicleType::options();
+    $seatTypeOptions = SeatType::options();
 
     $filterGroups = [
         ['param' => 'type', 'title' => 'Tipo de veículo', 'options' => $typeOptions, 'current' => $type?->value],
@@ -246,7 +235,7 @@
                     <legend class="sr-only">Comodidades</legend>
 
                     <div class="flex flex-wrap justify-center gap-x-5 gap-y-[15px]">
-                        @foreach ($amenitiesInDesignOrder as $amenity)
+                        @foreach (Amenity::cases() as $amenity)
                             <label class="flex h-[37px] w-[calc(50%-10px)] max-w-[175px] cursor-pointer items-center justify-center gap-[7px] rounded-[5px] border border-line bg-white font-menu text-sm text-muted has-checked:border-primary has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary">
                                 <input type="checkbox" name="amenities[]" value="{{ $amenity->value }}" x-model="form.amenities" class="peer sr-only">
                                 <img src="{{ asset("images/icons/amenity-{$amenity->value}.svg") }}" alt="" class="grayscale brightness-[.46] peer-checked:brightness-100 peer-checked:grayscale-0">

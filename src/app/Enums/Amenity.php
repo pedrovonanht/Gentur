@@ -2,14 +2,15 @@
 
 namespace App\Enums;
 
+// A ordem dos cases é a ordem em que o design mostra as comodidades (Geladeira vem antes de Calefação)
 enum Amenity: string
 {
     case Internet = 'internet';
     case Wc = 'wc';
     case PowerOutlet = 'power_outlet';
     case AirConditioning = 'air_conditioning';
-    case Heating = 'heating';
     case Fridge = 'fridge';
+    case Heating = 'heating';
     case Video = 'video';
 
     public function label(): string

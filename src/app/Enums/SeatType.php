@@ -2,8 +2,12 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasOptions;
+
 enum SeatType: string
 {
+    use HasOptions;
+
     case Conventional = 'conventional';
     case Executive = 'executive';
     case SemiSleeper = 'semi_sleeper';

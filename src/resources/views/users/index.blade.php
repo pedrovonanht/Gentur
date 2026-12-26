@@ -22,7 +22,7 @@
         'values' => $reopenPanel ? ['name' => old('name', ''), 'email' => old('email', '')] : [],
     ];
 
-    $statusOptions = collect(UserStatus::cases())->mapWithKeys(fn (UserStatus $case) => [$case->value => $case->label()])->all();
+    $statusOptions = UserStatus::options();
 
     $filterGroups = [
         ['param' => 'status', 'title' => 'Status', 'options' => $statusOptions, 'current' => $status?->value],
