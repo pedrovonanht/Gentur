@@ -5,8 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "format:fix": "prettier --write resources/js tests/js vite.config.js",
-        "format:check": "prettier --check resources/js tests/js vite.config.js",
+        "format:fix": "prettier --write resources/js tests/js vite.config.js vitest.config.js",
+        "format:check": "prettier --check resources/js tests/js vite.config.js vitest.config.js",
         "prepare": "cd .. && husky .husky",
         "commit": "cz",
         "lint:check": "eslint .",
