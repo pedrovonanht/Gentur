@@ -7,6 +7,7 @@ use App\Enums\VehicleType;
 use App\Http\Requests\Vehicles\VehicleRequest;
 use App\Http\Resources\Vehicles\VehicleRecordResource;
 use App\Models\Vehicle;
+use App\Services\Vehicles\DeleteVehicleResult;
 use App\Services\Vehicles\VehicleService;
 use App\Support\CrudPanelState;
 use Illuminate\Contracts\View\View;
@@ -50,9 +51,12 @@ class VehicleController extends Controller
 
     public function destroy(Vehicle $vehicle): RedirectResponse
     {
-        $this->vehicleService->delete($vehicle);
+        $result = $this->vehicleService->delete($vehicle);
 
-        return redirect()->route('vehicles.index')->with('success', 'Veículo deletado.');
+        return match ($result) {
+            DeleteVehicleResult::Deleted => redirect()->route('vehicles.index')->with('success', 'Veículo deletado.'),
+            DeleteVehicleResult::HasTrips => redirect()->route('vehicles.index')->with('error', 'Não é possível deletar: este veículo tem viagens cadastradas.'),
+        };
     }
 
     /**

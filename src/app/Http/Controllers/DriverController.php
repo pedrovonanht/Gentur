@@ -8,6 +8,7 @@ use App\Http\Requests\Drivers\DriverPhotoRequest;
 use App\Http\Requests\Drivers\DriverRequest;
 use App\Http\Resources\Drivers\DriverRecordResource;
 use App\Models\Driver;
+use App\Services\Drivers\DeleteDriverResult;
 use App\Services\Drivers\DriverService;
 use App\Support\CrudPanelState;
 use Illuminate\Contracts\View\View;
@@ -67,9 +68,12 @@ class DriverController extends Controller
 
     public function destroy(Driver $driver): RedirectResponse
     {
-        $this->driverService->delete($driver);
+        $result = $this->driverService->delete($driver);
 
-        return redirect()->route('drivers.index')->with('success', 'Motorista deletado.');
+        return match ($result) {
+            DeleteDriverResult::Deleted => redirect()->route('drivers.index')->with('success', 'Motorista deletado.'),
+            DeleteDriverResult::HasTrips => redirect()->route('drivers.index')->with('error', 'Não é possível deletar: este motorista tem viagens cadastradas.'),
+        };
     }
 
     /**

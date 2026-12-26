@@ -74,13 +74,23 @@ class DriverService
         $this->deletePhotoFile($oldPhotoPath);
     }
 
-    public function delete(Driver $driver): void
+    /**
+     * Motorista com viagens não é deletado (o banco também impede, com a chave estrangeira "restrict").
+     * A foto fica intacta nesse caso.
+     */
+    public function delete(Driver $driver): DeleteDriverResult
     {
+        if ($driver->trips()->exists()) {
+            return DeleteDriverResult::HasTrips;
+        }
+
         $photoPath = $driver->photo_path;
 
         $driver->delete();
 
         $this->deletePhotoFile($photoPath);
+
+        return DeleteDriverResult::Deleted;
     }
 
     /**
