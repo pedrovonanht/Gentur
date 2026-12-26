@@ -8,33 +8,77 @@ use Illuminate\Support\ViewErrorBag;
 /**
  * O estado inicial do painel lateral das telas de CRUD (ver resources/js/crud-page.js).
  *
- * Na primeira visita o painel está fechado. Se o formulário voltou com erro de validação,
- * o painel reabre no mesmo modo (criando ou editando), com o que a pessoa tinha digitado.
+ * Na primeira visita o painel está fechado, no modo create. Se o formulário voltou com erro de validação,
+ * o painel reabre com o que a pessoa tinha digitado, no modo em que ela estava:
+ * - create: nenhum registro no painel;
+ * - edit: o registro estava aberto no formulário;
+ * - details: o registro estava aberto nos detalhes. O formulário de detalhes avisa isso com o campo oculto panel=details.
  */
 class CrudPanelState
 {
     /**
      * @param  array<string, mixed>  $blankValues  os campos do formulário em branco
-     * @param  array<string, mixed>|null  $editedRecord  o registro que estava sendo editado; null se estava criando
+     * @param  array<string, mixed>|null  $editedRecord  o registro que estava aberto no painel; null se não havia nenhum
      * @return array<string, mixed>
      */
     public static function make(Request $request, string $createUrl, array $blankValues, ?array $editedRecord): array
     {
-        $errors = $request->session()->get('errors');
-        $formCameBackWithErrors = $errors instanceof ViewErrorBag && $errors->any();
+        $panelState = [
+            'createUrl' => $createUrl,
+            'blank' => $blankValues,
+            'mode' => CrudPanelMode::Create->value,
+            'open' => false,
+            'item' => null,
+            'values' => [],
+        ];
 
+        if (! self::formCameBackWithErrors($request)) {
+            return $panelState;
+        }
+
+        $panelState['mode'] = self::reopenedMode($request, $editedRecord)->value;
+        $panelState['open'] = true;
+        $panelState['item'] = $editedRecord;
+        $panelState['values'] = self::typedValues($request, $blankValues);
+
+        return $panelState;
+    }
+
+    private static function formCameBackWithErrors(Request $request): bool
+    {
+        $errors = $request->session()->get('errors');
+
+        return $errors instanceof ViewErrorBag && $errors->any();
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $editedRecord
+     */
+    private static function reopenedMode(Request $request, ?array $editedRecord): CrudPanelMode
+    {
+        if ($editedRecord === null) {
+            return CrudPanelMode::Create;
+        }
+
+        if ($request->old('panel') === CrudPanelMode::Details->value) {
+            return CrudPanelMode::Details;
+        }
+
+        return CrudPanelMode::Edit;
+    }
+
+    /**
+     * @param  array<string, mixed>  $blankValues
+     * @return array<string, mixed>
+     */
+    private static function typedValues(Request $request, array $blankValues): array
+    {
         $typedValues = [];
 
         foreach ($blankValues as $field => $blank) {
             $typedValues[$field] = $request->old($field, $blank);
         }
 
-        return [
-            'createUrl' => $createUrl,
-            'blank' => $blankValues,
-            'open' => $formCameBackWithErrors,
-            'item' => $formCameBackWithErrors ? $editedRecord : null,
-            'values' => $formCameBackWithErrors ? $typedValues : [],
-        ];
+        return $typedValues;
     }
 }

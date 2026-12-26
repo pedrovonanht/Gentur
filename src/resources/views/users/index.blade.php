@@ -69,8 +69,8 @@
                     label="Senha provisória:"
                     type="password"
                     x-model="form.password"
-                    x-bind:required="! editing"
-                    x-bind:placeholder="editing ? 'Deixe em branco para manter a atual' : ''"
+                    x-bind:required="mode === 'create'"
+                    x-bind:placeholder="mode === 'edit' ? 'Deixe em branco para manter a atual' : ''"
                     autocomplete="new-password"
                     minlength="8"
                 />

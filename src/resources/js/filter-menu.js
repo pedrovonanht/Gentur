@@ -1,24 +1,42 @@
+// A transição de saída do fundo escurecido (x-transition) dura 150ms; esta folga garante que ela termine
+const LEAVE_TRANSITION_MS = 200;
+
 // Painel de filtros: abre sobre um fundo escurecido e só filtra quando o usuário clica em "Aplicar".
 // O formulário (x-ref="form") é GET: as escolhas viram parâmetros da URL.
 // initialChoices: a opção escolhida em cada grupo, vinda da URL (parâmetro => valor; "" = Todos).
 export default function filterMenu(initialChoices = {}) {
+  let lowerTimer = null;
+
   return {
     open: false,
+    raised: false, // o menu fica acima do resto da página; dura um pouco mais que "open" (ver close)
     chosen: { ...initialChoices }, // o que está marcado agora em cada grupo
 
     toggle() {
       if (this.open) {
         this.close();
       } else {
-        this.open = true;
+        this.openMenu();
       }
     },
 
-    // Fechar sem aplicar descarta as escolhas feitas e volta ao que está na URL
+    openMenu() {
+      clearTimeout(lowerTimer);
+      this.raised = true;
+      this.open = true;
+    },
+
+    // Fechar sem aplicar descarta as escolhas feitas e volta ao que está na URL.
+    // O menu só desce (raised = false) quando o fundo termina de sumir: se descesse junto,
+    // o fundo ainda visível ficaria atrás da busca e dos cartões, que "acenderiam" de uma vez
     close() {
       this.open = false;
       this.$refs.form.reset();
       this.chosen = { ...initialChoices };
+
+      lowerTimer = setTimeout(() => {
+        this.raised = false;
+      }, LEAVE_TRANSITION_MS);
     },
 
     // Um radio não desmarca sozinho: clicar de novo na opção já escolhida marca "Todos" (sem filtro)

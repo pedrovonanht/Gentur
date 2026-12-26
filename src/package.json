@@ -5,12 +5,13 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "format:fix": "prettier --write resources/js vite.config.js",
-        "format:check": "prettier --check resources/js vite.config.js",
+        "format:fix": "prettier --write resources/js tests/js vite.config.js vitest.config.js",
+        "format:check": "prettier --check resources/js tests/js vite.config.js vitest.config.js",
         "prepare": "cd .. && husky .husky",
         "commit": "cz",
         "lint:check": "eslint .",
-        "lint:fix": "eslint . --fix"
+        "lint:fix": "eslint . --fix",
+        "test:js": "vitest run"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.3.0",
@@ -28,7 +29,8 @@
         "laravel-vite-plugin": "^2.0.0",
         "prettier": "^3.10.3",
         "tailwindcss": "^4.0.0",
-        "vite": "^7.0.7"
+        "vite": "^7.0.7",
+        "vitest": "^5.1.2"
     },
     "config": {
         "commitizen": {

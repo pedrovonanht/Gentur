@@ -1,13 +1,43 @@
 #!/usr/bin/env bash
 # Suíte de testes completa, do zero e num só comando (igual local e no CI): ./test
-# Prepara o que precisa (imagem, vendor, .env, Postgres saudável e o banco gentur_test)
-# e só então roda o Pest. Nada de subir containers à mão nem de adivinhar a ordem.
+#   ./test         Vitest (JS, no host) e Pest (PHP, no container)
+#   ./test js      só o Vitest, sem Docker
+#   ./test pest    só o Pest
+# O Pest precisa de imagem, vendor, .env, Postgres saudável e do banco gentur_test: o script prepara tudo.
+# Nada de subir containers à mão nem de adivinhar a ordem.
 # Para focar num teste já com o ambiente pronto: ./in vendor/bin/pest --filter "texto do teste"
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-./setup.sh --minimal
-echo
+run_js_tests() {
+  # O script "prepare" do npm instala o husky (hooks de commit), inútil aqui.
+  if [ ! -x src/node_modules/.bin/vitest ]; then
+    HUSKY=0 npm --prefix src ci
+    echo
+  fi
 
-exec ./in composer test
+  npm --prefix src run test:js
+}
+
+run_php_tests() {
+  ./setup.sh --minimal
+  echo
+
+  ./in composer test
+}
+
+PART="${1:-all}"
+
+if [ "$PART" = "js" ]; then
+  run_js_tests
+elif [ "$PART" = "pest" ]; then
+  run_php_tests
+elif [ "$PART" = "all" ]; then
+  run_js_tests
+  echo
+  run_php_tests
+else
+  echo "Uso: ./test [js|pest]  (sem argumento roda tudo)" >&2
+  exit 1
+fi

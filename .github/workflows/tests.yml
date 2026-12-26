@@ -14,6 +14,22 @@ permissions:
   contents: read
 
 jobs:
+  vitest:
+    name: Vitest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      # Instala as dependências do npm (se faltarem) e roda só os testes de JS.
+      - run: ./test js
+
   pest:
     name: Pest
     runs-on: ubuntu-latest
@@ -26,5 +42,5 @@ jobs:
           path: src/vendor
           key: composer-${{ hashFiles('src/composer.lock') }}
 
-      # Prepara tudo (imagem, vendor, .env, Postgres saudável, banco gentur_test) e roda o Pest.
-      - run: ./test
+      # Prepara tudo (imagem, vendor, .env, Postgres saudável, banco gentur_test) e roda só o Pest.
+      - run: ./test pest

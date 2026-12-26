@@ -1,23 +1,24 @@
 @props(['title', 'deleteLabel', 'idField'])
 
-{{-- Painel lateral de cadastro e edição, usado pelas telas de CRUD (usuários, veículos...).
-     Usa o estado do crudPage (resources/js/crud-page.js): editing, formAction, askDelete() e closePanel().
-     Cadastro e edição usam o mesmo formulário; na edição ele vira PUT, e "idField" leva o id do registro de volta
-     ao servidor (é assim que a página sabe, depois de um erro, que estava editando).
-     O slot recebe os campos --}}
-<form method="POST" :action="formAction">
+{{-- Painel lateral de cadastro e edição, usado pelas telas de CRUD (usuários, veículos, motoristas...).
+     Usa o estado do crudPage (resources/js/crud-page.js): mode, item, formAction, askDelete() e closePanel().
+     Cadastro e edição usam o mesmo formulário; na edição (mode "edit") ele vira PUT, e "idField" leva o id do registro
+     de volta ao servidor (é assim que a página sabe, depois de um erro, que estava editando).
+     No modo "details" este painel fica fechado: quem aparece é o painel de detalhes da tela.
+     O slot recebe os campos; os atributos extras (ex.: enctype, para enviar arquivos) vão para o <form> --}}
+<form method="POST" :action="formAction" {{ $attributes }}>
     @csrf
 
-    <template x-if="editing">
+    <template x-if="mode === 'edit'">
         <div>
             <input type="hidden" name="_method" value="PUT">
-            <input type="hidden" name="{{ $idField }}" :value="editing.id">
+            <input type="hidden" name="{{ $idField }}" :value="item.id">
         </div>
     </template>
 
-    <x-side-panel :title="$title">
+    <x-side-panel :title="$title" show="panelOpen && mode !== 'details'">
         <x-slot:action>
-            <button x-show="editing" type="button" @click="askDelete(editing)" aria-label="{{ $deleteLabel }}" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
+            <button x-show="mode === 'edit'" type="button" @click="askDelete(item)" aria-label="{{ $deleteLabel }}" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
                 <x-icon name="trash-panel" class="size-[21px]" />
             </button>
         </x-slot:action>
@@ -25,7 +26,7 @@
         {{ $slot }}
 
         <x-slot:footer>
-            <x-button type="submit" x-text="editing ? 'Salvar alterações' : 'Finalizar cadastro'" />
+            <x-button type="submit" x-text="mode === 'edit' ? 'Salvar alterações' : 'Finalizar cadastro'" />
             <x-button variant="secondary" @click="closePanel()">Cancelar</x-button>
         </x-slot:footer>
     </x-side-panel>

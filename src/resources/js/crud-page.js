@@ -10,36 +10,60 @@ function copyFormValues(values) {
   return copy;
 }
 
-// Estado das telas de cadastro com painel lateral (usuários e veículos; motoristas vão reaproveitar).
-// A página Blade entrega o estado inicial: createUrl, os campos em branco (blank) e,
-// quando o formulário volta com erro de validação, o painel já aberto (open, item, values).
+// Estado das telas de cadastro com painel lateral (usuários, veículos e motoristas).
+// O servidor entrega o estado inicial (ver CrudPanelState): createUrl, os campos em branco (blank) e,
+// quando o formulário volta com erro de validação, o painel já aberto (open, mode, item, values).
+// O mode é a única fonte da verdade sobre o que o painel mostra: "create" (cadastro), "edit" (formulário
+// preenchido) ou "details" (só leitura; usado pelos motoristas). Esta função nunca o deduz de outro dado.
 export default function crudPage({
   createUrl,
   blank,
-  open = false,
-  item = null,
-  values = {},
+  mode,
+  open,
+  item,
+  values,
 }) {
   return {
     panelOpen: open,
-    editing: item, // null = criando; senão o registro { id, label, updateUrl, deleteUrl, values }
-    form: copyFormValues({ ...blank, ...values }), // valores dos campos do formulário
+    mode,
+    item, // o registro aberto no painel (null no cadastro); o formato vem do RecordResource da tela
+    form: copyFormValues({ ...blank, ...values }),
     deleting: null, // registro que aguarda a confirmação da exclusão
 
     get formAction() {
-      return this.editing ? this.editing.updateUrl : createUrl;
+      return this.mode === "edit" ? this.item.updateUrl : createUrl;
     },
 
     openCreate() {
-      this.editing = null;
+      this.mode = "create";
+      this.item = null;
       this.form = copyFormValues(blank);
       this.panelOpen = true;
     },
 
-    openEdit(record) {
-      this.editing = record;
+    // sectionId (opcional): o id da seção do formulário que deve ficar à vista, como no lápis dos detalhes
+    openEdit(record, sectionId = null) {
+      this.mode = "edit";
+      this.item = record;
       this.form = copyFormValues({ ...blank, ...record.values });
       this.panelOpen = true;
+
+      if (sectionId) {
+        this.scrollToSection(sectionId);
+      }
+    },
+
+    openDetails(record) {
+      this.mode = "details";
+      this.item = record;
+      this.panelOpen = true;
+    },
+
+    // Espera o painel aparecer, senão a seção ainda está escondida e não há para onde rolar
+    scrollToSection(sectionId) {
+      this.$nextTick(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+      });
     },
 
     closePanel() {

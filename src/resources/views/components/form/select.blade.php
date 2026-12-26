@@ -1,6 +1,7 @@
-@props(['name', 'label', 'options'])
+@props(['name', 'label', 'options', 'placeholder' => 'Selecione'])
 
-{{-- Lista de escolha: mesmo visual do x-form.input, com a seta do design. "options" é valor => rótulo; a primeira opção, vazia, é "Selecione" --}}
+{{-- Lista de escolha: mesmo visual do x-form.input, com a seta do design. "options" é valor => rótulo; a primeira opção, vazia, é "Selecione"
+     (ou o "placeholder" dado; com placeholder nulo não há opção vazia, como no Sim/Não) --}}
 <div>
     <label for="{{ $name }}" class="block text-sm leading-4 text-muted">{{ $label }}</label>
 
@@ -14,7 +15,9 @@
                 'border-line' => ! $errors->has($name),
             ]) }}
         >
-            <option value="">Selecione</option>
+            @if ($placeholder !== null)
+                <option value="">{{ $placeholder }}</option>
+            @endif
             @foreach ($options as $optionValue => $optionLabel)
                 <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
             @endforeach

@@ -36,6 +36,7 @@ Se a funcionalidade não foi informada, pergunte qual é. Se o caminho dos teste
 - Não altere o backend (rotas, controllers, services, middleware, models, migrations). Se a view precisar de algo que ele não oferece, pare e pergunte.
 - Se o design e os testes discordarem, por exemplo em um texto ou campo, pergunte qual vale.
 - Se o design mostrar algo que o backend ainda não faz, não invente o comportamento. Cite no resumo.
+ - Se faltar algum dado na view, não crie helper nem consulta para buscá-lo. Pare, mostre como as outras telas recebem esse tipo de dado e pergunte.
  
 # HTML e Blade
  

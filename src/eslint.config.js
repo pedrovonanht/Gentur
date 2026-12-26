@@ -6,7 +6,7 @@ export default [
   { ignores: ["vendor/**", "node_modules/**", "public/**", "storage/**", "bootstrap/cache/**"] },
   js.configs.recommended,
   {
-    files: ["resources/js/**/*.js"],
+    files: ["resources/js/**/*.js", "tests/js/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -14,7 +14,7 @@ export default [
     },
   },
   {
-    files: ["vite.config.js", "eslint.config.js"],
+    files: ["vite.config.js", "vitest.config.js", "eslint.config.js"],
     languageOptions: { globals: { ...globals.node } },
   },
   // Sempre por último: desliga regras de estilo que conflitam com o Prettier.
