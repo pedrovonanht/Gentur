@@ -270,7 +270,8 @@
                         class="peer sr-only"
                     >
 
-                    <div class="flex size-[137px] items-center justify-center overflow-hidden rounded-full bg-ground">
+                    {{-- O círculo também abre a escolha da foto; o véu e a câmera aparecem ao passar o mouse, como no formulário --}}
+                    <label for="driver-details-photo" class="group relative flex size-[137px] cursor-pointer items-center justify-center overflow-hidden rounded-full bg-ground">
                         <img
                             x-show="previewUrl ?? editing?.photoUrl"
                             x-bind:src="previewUrl ?? editing?.photoUrl"
@@ -278,7 +279,12 @@
                             class="size-full object-cover"
                         >
                         <img x-show="! (previewUrl ?? editing?.photoUrl)" src="{{ asset('images/icons/user.svg') }}" alt="" class="size-[56px]">
-                    </div>
+
+                        <span aria-hidden="true" class="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100">
+                            <span class="absolute inset-0 bg-[#5b5b5b]/40"></span>
+                            <x-icon name="camera" class="absolute inset-0" />
+                        </span>
+                    </label>
 
                     <label
                         x-show="! hasPreview"
