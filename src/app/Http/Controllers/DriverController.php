@@ -16,12 +16,6 @@ use Illuminate\Http\Request;
 
 class DriverController extends Controller
 {
-    private const MODE_CREATE = 'create';
-
-    private const MODE_EDIT = 'edit';
-
-    private const MODE_DETAILS = 'details';
-
     public function __construct(private readonly DriverService $driverService) {}
 
     public function index(Request $request): View
@@ -79,8 +73,6 @@ class DriverController extends Controller
     }
 
     /**
-     * O painel lateral tem três modos: create (cadastro), edit (formulário preenchido) e details (só leitura).
-     *
      * @return array<string, mixed>
      */
     private function panelState(Request $request): array
@@ -88,34 +80,12 @@ class DriverController extends Controller
         $editedDriver = $this->driverBeingEdited($request);
         $editedRecord = $editedDriver ? DriverRecordResource::make($editedDriver)->resolve() : null;
 
-        $panelState = CrudPanelState::make(
+        return CrudPanelState::make(
             $request,
             route('drivers.store'),
             DriverRecordResource::blankValues(),
             $editedRecord,
         );
-
-        $panelState['mode'] = $this->panelMode($request, $panelState['item']);
-
-        return $panelState;
-    }
-
-    /**
-     * Sem motorista no painel, o modo é create. Com motorista, o formulário de detalhes avisa com panel=details.
-     *
-     * @param  array<string, mixed>|null  $item
-     */
-    private function panelMode(Request $request, ?array $item): string
-    {
-        if ($item === null) {
-            return self::MODE_CREATE;
-        }
-
-        if ($request->old('panel') === self::MODE_DETAILS) {
-            return self::MODE_DETAILS;
-        }
-
-        return self::MODE_EDIT;
     }
 
     // Os formulários de edição e de detalhes levam o id do motorista no campo oculto "driver_id" (ver o painel na view)
