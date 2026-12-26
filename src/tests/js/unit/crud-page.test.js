@@ -39,7 +39,7 @@ describe("crudPage", () => {
 
       expect(panel.panelOpen).toBe(false);
       expect(panel.mode).toBe("create");
-      expect(panel.editing).toBeNull();
+      expect(panel.item).toBeNull();
       expect(panel.form).toEqual(blank);
     });
 
@@ -53,7 +53,7 @@ describe("crudPage", () => {
 
       expect(panel.panelOpen).toBe(true);
       expect(panel.mode).toBe("edit");
-      expect(panel.editing).toEqual(savedRecord);
+      expect(panel.item).toEqual(savedRecord);
       expect(panel.form).toEqual({ name: "Maria Editada", amenities: [] });
     });
   });
@@ -82,7 +82,7 @@ describe("crudPage", () => {
 
       expect(panel.panelOpen).toBe(true);
       expect(panel.mode).toBe("create");
-      expect(panel.editing).toBeNull();
+      expect(panel.item).toBeNull();
       expect(panel.form).toEqual(blank);
     });
   });
@@ -95,7 +95,7 @@ describe("crudPage", () => {
 
       expect(panel.panelOpen).toBe(true);
       expect(panel.mode).toBe("edit");
-      expect(panel.editing.id).toBe(7);
+      expect(panel.item.id).toBe(7);
       expect(panel.form).toEqual({ name: "Maria Souza", amenities: [] });
     });
 
@@ -144,7 +144,7 @@ describe("crudPage", () => {
 
       expect(panel.panelOpen).toBe(true);
       expect(panel.mode).toBe("details");
-      expect(panel.editing).toEqual(savedRecord);
+      expect(panel.item).toEqual(savedRecord);
     });
   });
 

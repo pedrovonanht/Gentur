@@ -91,7 +91,7 @@ describe("photoPicker", () => {
       const watchedProperties = picker.$watch.mock.calls.map(
         ([property]) => property,
       );
-      expect(watchedProperties).toEqual(["panelOpen", "mode", "editing"]);
+      expect(watchedProperties).toEqual(["panelOpen", "mode", "item"]);
 
       for (const [, onChange] of picker.$watch.mock.calls) {
         picker.choose(chooseEvent({ name: "joao.jpg" }));

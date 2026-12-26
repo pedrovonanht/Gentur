@@ -207,15 +207,15 @@
 
                         <label for="driver-photo" class="group relative block size-[137px] cursor-pointer overflow-hidden rounded-full bg-ground">
                             <img
-                                x-show="previewUrl ?? editing?.photoUrl"
-                                x-bind:src="previewUrl ?? editing?.photoUrl"
+                                x-show="previewUrl ?? item?.photoUrl"
+                                x-bind:src="previewUrl ?? item?.photoUrl"
                                 alt=""
                                 class="size-full object-cover"
                             >
                             {{-- Véu escuro e câmera: sempre à vista sem foto; com foto, só ao passar o mouse, para não cobrir a prévia --}}
                             <span
                                 aria-hidden="true"
-                                x-bind:class="(previewUrl ?? editing?.photoUrl) ? 'opacity-0 group-hover:opacity-100' : ''"
+                                x-bind:class="(previewUrl ?? item?.photoUrl) ? 'opacity-0 group-hover:opacity-100' : ''"
                                 class="absolute inset-0 transition-opacity"
                             >
                                 <span class="absolute inset-0 bg-[#5b5b5b]/40"></span>
@@ -239,7 +239,7 @@
              cada seção abre o formulário completo de edição. A foto é trocada por um formulário à parte --}}
         <x-side-panel title="Motorista" show="panelOpen && mode === 'details'" title-id="driver-details-title">
             <x-slot:action>
-                <button type="button" @click="askDelete(editing)" aria-label="Deletar motorista" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
+                <button type="button" @click="askDelete(item)" aria-label="Deletar motorista" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
                     <x-icon name="trash-panel" class="size-[21px]" />
                 </button>
             </x-slot:action>
@@ -250,14 +250,14 @@
                 {{-- O formulário leva driver_id e panel=details: é assim que, depois de um erro, o painel reabre nos detalhes --}}
                 <form
                     method="POST"
-                    :action="editing?.photoUpdateUrl"
+                    :action="item?.photoUpdateUrl"
                     enctype="multipart/form-data"
                     x-data="photoPicker()"
                     class="mt-3 flex flex-col items-center"
                 >
                     @csrf
                     @method('PATCH')
-                    <input type="hidden" name="driver_id" :value="editing?.id">
+                    <input type="hidden" name="driver_id" :value="item?.id">
                     <input type="hidden" name="panel" value="details">
 
                     <input
@@ -273,12 +273,12 @@
                     {{-- O círculo também abre a escolha da foto; o véu e a câmera aparecem ao passar o mouse, como no formulário --}}
                     <label for="driver-details-photo" class="group relative flex size-[137px] cursor-pointer items-center justify-center overflow-hidden rounded-full bg-ground">
                         <img
-                            x-show="previewUrl ?? editing?.photoUrl"
-                            x-bind:src="previewUrl ?? editing?.photoUrl"
+                            x-show="previewUrl ?? item?.photoUrl"
+                            x-bind:src="previewUrl ?? item?.photoUrl"
                             alt="Foto do motorista"
                             class="size-full object-cover"
                         >
-                        <img x-show="! (previewUrl ?? editing?.photoUrl)" src="{{ asset('images/icons/user.svg') }}" alt="" class="size-[56px]">
+                        <img x-show="! (previewUrl ?? item?.photoUrl)" src="{{ asset('images/icons/user.svg') }}" alt="" class="size-[56px]">
 
                         <span aria-hidden="true" class="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100">
                             <span class="absolute inset-0 bg-[#5b5b5b]/40"></span>
@@ -310,34 +310,34 @@
                 <section aria-labelledby="driver-details-personal-title">
                     <div class="flex items-center gap-1">
                         <h3 id="driver-details-personal-title" class="{{ $sectionTitleClass }}">Dados pessoais</h3>
-                        <button type="button" @click="openEdit(editing, 'driver-form-personal')" aria-label="Editar dados pessoais" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
+                        <button type="button" @click="openEdit(item, 'driver-form-personal')" aria-label="Editar dados pessoais" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
                             <x-icon name="edit" class="size-[21px]" />
                         </button>
                     </div>
 
                     <dl class="mt-[15px] flex flex-col gap-[15px] text-sm leading-4 text-muted">
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Nome:</dt><dd x-text="editing?.values.name"></dd></div>
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Data de nascimento:</dt><dd x-text="$format.date(editing?.values.birth_date)"></dd></div>
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">CPF:</dt><dd x-text="$format.cpf(editing?.values.cpf)"></dd></div>
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">RG:</dt><dd x-text="editing?.values.rg"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Nome:</dt><dd x-text="item?.values.name"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Data de nascimento:</dt><dd x-text="$format.date(item?.values.birth_date)"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">CPF:</dt><dd x-text="$format.cpf(item?.values.cpf)"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">RG:</dt><dd x-text="item?.values.rg"></dd></div>
                     </dl>
                 </section>
 
                 <section aria-labelledby="driver-details-address-title">
                     <div class="flex items-center gap-1">
                         <h3 id="driver-details-address-title" class="{{ $sectionTitleClass }}">Endereço</h3>
-                        <button type="button" @click="openEdit(editing, 'driver-form-address')" aria-label="Editar endereço" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
+                        <button type="button" @click="openEdit(item, 'driver-form-address')" aria-label="Editar endereço" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
                             <x-icon name="edit" class="size-[21px]" />
                         </button>
                     </div>
 
                     <dl class="mt-[15px] flex flex-col gap-[15px] text-sm leading-4 text-muted">
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">CEP:</dt><dd x-text="$format.zipCode(editing?.values.zip_code)"></dd></div>
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Endereço:</dt><dd x-text="editing?.values.street"></dd></div>
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Número:</dt><dd x-text="editing?.values.number"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">CEP:</dt><dd x-text="$format.zipCode(item?.values.zip_code)"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Endereço:</dt><dd x-text="item?.values.street"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Número:</dt><dd x-text="item?.values.number"></dd></div>
                         <div class="flex gap-1">
                             <dt class="{{ $detailLabelClass }}">Cidade/Estado:</dt>
-                            <dd x-text="editing ? `${editing.values.city}/${editing.values.state}` : ''"></dd>
+                            <dd x-text="item ? `${item.values.city}/${item.values.state}` : ''"></dd>
                         </div>
                     </dl>
                 </section>
@@ -345,14 +345,14 @@
                 <section aria-labelledby="driver-details-contact-title">
                     <div class="flex items-center gap-1">
                         <h3 id="driver-details-contact-title" class="{{ $sectionTitleClass }}">Contato</h3>
-                        <button type="button" @click="openEdit(editing, 'driver-form-contact')" aria-label="Editar contato" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
+                        <button type="button" @click="openEdit(item, 'driver-form-contact')" aria-label="Editar contato" class="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary">
                             <x-icon name="edit" class="size-[21px]" />
                         </button>
                     </div>
 
                     <dl class="mt-[15px] flex flex-col gap-[15px] text-sm leading-4 text-muted">
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Email:</dt><dd x-text="editing?.values.email"></dd></div>
-                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Telefone:</dt><dd x-text="$format.phone(editing?.values.phone)"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Email:</dt><dd x-text="item?.values.email"></dd></div>
+                        <div class="flex gap-1"><dt class="{{ $detailLabelClass }}">Telefone:</dt><dd x-text="$format.phone(item?.values.phone)"></dd></div>
                     </dl>
                 </section>
             </div>

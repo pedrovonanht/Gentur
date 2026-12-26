@@ -10,43 +10,33 @@ function copyFormValues(values) {
   return copy;
 }
 
-// Telas que não mandam o modo (usuários e veículos) só têm cadastro e edição:
-// com um registro no painel é edição; sem registro, cadastro.
-function initialMode(mode, item) {
-  if (mode) {
-    return mode;
-  }
-
-  return item ? "edit" : "create";
-}
-
 // Estado das telas de cadastro com painel lateral (usuários, veículos e motoristas).
-// A página Blade entrega o estado inicial: createUrl, os campos em branco (blank) e,
-// quando o formulário volta com erro de validação, o painel já aberto (open, item, values).
-// O painel tem três modos: "create" (cadastro), "edit" (formulário preenchido) e
-// "details" (só leitura; usado pelos motoristas).
+// O servidor entrega o estado inicial (ver CrudPanelState): createUrl, os campos em branco (blank) e,
+// quando o formulário volta com erro de validação, o painel já aberto (open, mode, item, values).
+// O mode é a única fonte da verdade sobre o que o painel mostra: "create" (cadastro), "edit" (formulário
+// preenchido) ou "details" (só leitura; usado pelos motoristas). Esta função nunca o deduz de outro dado.
 export default function crudPage({
   createUrl,
   blank,
-  mode = null,
-  open = false,
-  item = null,
-  values = {},
+  mode,
+  open,
+  item,
+  values,
 }) {
   return {
     panelOpen: open,
-    mode: initialMode(mode, item),
-    editing: item, // o registro { id, label, updateUrl, deleteUrl, values } aberto na edição ou nos detalhes
-    form: copyFormValues({ ...blank, ...values }), // valores dos campos do formulário
+    mode,
+    item, // o registro aberto no painel (null no cadastro); o formato vem do RecordResource da tela
+    form: copyFormValues({ ...blank, ...values }),
     deleting: null, // registro que aguarda a confirmação da exclusão
 
     get formAction() {
-      return this.mode === "edit" ? this.editing.updateUrl : createUrl;
+      return this.mode === "edit" ? this.item.updateUrl : createUrl;
     },
 
     openCreate() {
       this.mode = "create";
-      this.editing = null;
+      this.item = null;
       this.form = copyFormValues(blank);
       this.panelOpen = true;
     },
@@ -54,7 +44,7 @@ export default function crudPage({
     // sectionId (opcional): o id da seção do formulário que deve ficar à vista, como no lápis dos detalhes
     openEdit(record, sectionId = null) {
       this.mode = "edit";
-      this.editing = record;
+      this.item = record;
       this.form = copyFormValues({ ...blank, ...record.values });
       this.panelOpen = true;
 
@@ -65,7 +55,7 @@ export default function crudPage({
 
     openDetails(record) {
       this.mode = "details";
-      this.editing = record;
+      this.item = record;
       this.panelOpen = true;
     },
 
