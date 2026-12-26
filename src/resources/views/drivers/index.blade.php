@@ -205,15 +205,22 @@
                             class="peer sr-only"
                         >
 
-                        <label for="driver-photo" class="relative block size-[137px] cursor-pointer overflow-hidden rounded-full bg-ground">
+                        <label for="driver-photo" class="group relative block size-[137px] cursor-pointer overflow-hidden rounded-full bg-ground">
                             <img
                                 x-show="previewUrl ?? editing?.photoUrl"
                                 x-bind:src="previewUrl ?? editing?.photoUrl"
                                 alt=""
                                 class="size-full object-cover"
                             >
-                            <span aria-hidden="true" class="absolute inset-0 bg-[#5b5b5b]/40"></span>
-                            <x-icon name="camera" class="absolute inset-0" />
+                            {{-- Véu escuro e câmera: sempre à vista sem foto; com foto, só ao passar o mouse, para não cobrir a prévia --}}
+                            <span
+                                aria-hidden="true"
+                                x-bind:class="(previewUrl ?? editing?.photoUrl) ? 'opacity-0 group-hover:opacity-100' : ''"
+                                class="absolute inset-0 transition-opacity"
+                            >
+                                <span class="absolute inset-0 bg-[#5b5b5b]/40"></span>
+                                <x-icon name="camera" class="absolute inset-0" />
+                            </span>
                         </label>
 
                         <label for="driver-photo" class="mt-4 cursor-pointer text-sm leading-4 font-medium text-primary underline peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
