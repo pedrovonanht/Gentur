@@ -25,4 +25,20 @@ enum LicenseCategory: string
     {
         return $this->value;
     }
+
+    /**
+     * A categoria A é só de moto: não serve para nenhum veículo de passageiros.
+     */
+    public function isMotorcycleOnly(): bool
+    {
+        return $this === self::A;
+    }
+
+    /**
+     * Quem leva mais de 8 passageiros precisa de D ou E (sozinhos ou junto com A: AD e AE).
+     */
+    public function allowsMoreThanEightPassengers(): bool
+    {
+        return in_array($this, [self::D, self::E, self::AD, self::AE], true);
+    }
 }

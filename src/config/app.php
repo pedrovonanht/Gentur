@@ -69,6 +69,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Local Timezone
+    |--------------------------------------------------------------------------
+    |
+    | O fuso em que os administradores digitam e leem datas e horários das
+    | viagens. O banco guarda tudo em UTC (app.timezone); a conversão acontece
+    | só na entrada do formulário e na exibição.
+    |
+    */
+
+    'local_timezone' => 'America/Sao_Paulo',
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

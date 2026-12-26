@@ -7,6 +7,7 @@ use App\Enums\VehicleType;
 use Database\Factories\VehicleFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property VehicleType $type
@@ -45,6 +46,14 @@ class Vehicle extends Model
             'capacity' => 'integer',
             'year' => 'integer',
         ];
+    }
+
+    /**
+     * @return HasMany<Trip, $this>
+     */
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
     }
 
     /**
