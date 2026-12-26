@@ -38,7 +38,7 @@
         x-transition.opacity
         method="GET"
         action="{{ request()->url() }}"
-        @submit="skipEmptyChoices()"
+        @formdata="removeEmptyChoices($event)"
         aria-label="Filtros"
         class="fixed inset-x-4 top-1/2 z-10 max-h-[85dvh] -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-[18px] shadow-[0_0_23px_rgba(0,0,0,0.15)] sm:absolute sm:inset-x-auto sm:top-full sm:left-0 sm:mt-2.5 sm:max-h-none sm:w-[344px] sm:translate-y-0 sm:overflow-visible"
     >

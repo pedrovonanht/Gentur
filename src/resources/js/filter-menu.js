@@ -40,21 +40,16 @@ export default function filterMenu(initialChoices = {}) {
       this.chosen[group] = radio.value;
     },
 
-    // "Todos" tem valor vazio. Desligá-lo durante o envio evita "?type=" solto na URL
-    skipEmptyChoices() {
+    // "Todos" tem valor vazio. Tirá-lo dos dados enviados evita "?type=" solto na URL.
+    // O navegador dispara "formdata" ao montar o que vai ser enviado, e ali ainda dá para mexer
+    removeEmptyChoices(event) {
       const radios = this.$refs.form.querySelectorAll("input[type=radio]");
-      const emptyChoices = [...radios].filter((radio) => radio.value === "");
 
-      emptyChoices.forEach((radio) => {
-        radio.disabled = true;
+      radios.forEach((radio) => {
+        if (radio.checked && radio.value === "") {
+          event.formData.delete(radio.name);
+        }
       });
-
-      // O navegador lê o formulário logo após este evento; religa depois (ex.: botão "voltar")
-      setTimeout(() => {
-        emptyChoices.forEach((radio) => {
-          radio.disabled = false;
-        });
-      }, 0);
     },
   };
 }
