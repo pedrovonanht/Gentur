@@ -30,11 +30,12 @@ Config em `src/eslint.config.js` (flat config, `eslint-config-prettier` por últ
 
 | O quê | Comando |
 | --- | --- |
-| Suíte completa, do zero (a mesma do CI) | `./test` |
+| Suíte completa, do zero (Vitest e Pest) | `./test` |
+| Só o Vitest (JS, no host, sem Docker) | `./test js` |
+| Só o Pest (PHP, no container) | `./test pest` |
 | Um teste só (ambiente já preparado) | `./in vendor/bin/pest --filter "texto do teste"` |
-| Só os testes unitários de JS (Vitest, no host) | `npm --prefix src run test:js` |
 
-`./test` prepara tudo (imagem, vendor, `.env`, Postgres saudável, banco `gentur_test`) e roda o Vitest e o Pest. Rode-o antes de dar a tarefa por terminada.
+`./test` prepara tudo (imagem, vendor, `.env`, Postgres saudável, banco `gentur_test`) e roda o Vitest e o Pest. Rode-o antes de dar a tarefa por terminada. No CI, cada job roda a sua parte (`./test js` e `./test pest`).
 
 Os testes de JS ficam em `src/tests/js/unit/` e cobrem a lógica dos componentes Alpine de `src/resources/js/` (`*.test.js`, com `import` explícito de `vitest`).
 
