@@ -10,7 +10,7 @@
             <x-sidebar.item label="Clientes" icon="clients" />
             <x-sidebar.item label="Motoristas" icon="drivers" />
             <x-sidebar.item label="Estatísticas" icon="statistics" />
-            <x-sidebar.item label="Veículos" icon="vehicles" />
+            <x-sidebar.item label="Veículos" icon="vehicles" :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')" />
             <x-sidebar.item label="Viagens" icon="trips" />
             <x-sidebar.item label="Contratos" icon="contracts" />
             <x-sidebar.item label="Pacotes" icon="packages" />
