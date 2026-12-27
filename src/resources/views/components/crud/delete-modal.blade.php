@@ -1,6 +1,6 @@
 @props(['title'])
 
-{{-- Confirmação de exclusão das telas de CRUD. Usa deleting, cancelDelete() do crudPage.
+{{-- Confirmação de exclusão das telas de CRUD.
      O slot completa a pergunta, dizendo o que acontece com o registro --}}
 <x-confirm-modal show="deleting" :title="$title">
     Tem certeza que deseja deletar <strong class="font-medium text-heading" x-text="deleting?.label"></strong>?

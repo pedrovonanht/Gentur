@@ -32,7 +32,6 @@
     --color-edit-action: #504773;
     --color-danger: #c53030;
 
-    /* Status da viagem (pílula da edição). O design só tem as três últimas cores; Automático e Agendada não existem nele */
     --color-status-automatic: #2f80ed;
     --color-status-scheduled: #bdbdbd;
     --color-status-in-progress: #f2c94c;
