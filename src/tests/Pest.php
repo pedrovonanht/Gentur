@@ -244,10 +244,11 @@ function listedTripNames(TestResponse $response): array
     /** @var AbstractPaginator<int, Trip> $trips */
     $trips = $response->viewData('trips');
 
-    return $trips->getCollection()
+    $names = $trips->getCollection()
         ->map(fn (Trip $trip): string => $trip->name)
-        ->values()
         ->all();
+
+    return array_values($names);
 }
 
 /**
