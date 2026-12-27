@@ -30,7 +30,7 @@
                 @endisset
 
                 <div class="ml-auto flex items-center gap-[30px]">
-                    <img src="{{ asset('images/icons/bell.svg') }}" alt="" aria-hidden="true" class="mb-3.5 size-[30px]">
+                    <x-notification-bell :notifications="$notifications" :new-count="$newNotificationsCount" />
                     <x-profile-menu :user="auth()->user()" />
                 </div>
             </header>
