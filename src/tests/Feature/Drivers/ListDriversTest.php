@@ -96,56 +96,38 @@ describe('filtering by license', function () {
     });
 
     it('shows only drivers with the chosen license category', function () {
-        get('/drivers?license_category=B')
-            ->assertOk()
-            ->assertSee('Ana Valida')
-            ->assertSee('Carla Vencida')
-            ->assertDontSee('Bruno Valido')
-            ->assertDontSee('Dora Sem');
+        $response = get('/drivers?license_category=B')->assertOk();
+
+        expect(listedDriverNames($response))->toEqualCanonicalizing(['Ana Valida', 'Carla Vencida']);
     });
 
     it('shows only drivers with a valid license', function () {
-        get('/drivers?license_status=valid')
-            ->assertOk()
-            ->assertSee('Ana Valida')
-            ->assertSee('Bruno Valido')
-            ->assertDontSee('Carla Vencida')
-            ->assertDontSee('Dora Sem');
+        $response = get('/drivers?license_status=valid')->assertOk();
+
+        expect(listedDriverNames($response))->toEqualCanonicalizing(['Ana Valida', 'Bruno Valido']);
     });
 
     it('shows only drivers with an expired license', function () {
-        get('/drivers?license_status=expired')
-            ->assertOk()
-            ->assertSee('Carla Vencida')
-            ->assertDontSee('Ana Valida')
-            ->assertDontSee('Bruno Valido')
-            ->assertDontSee('Dora Sem');
+        $response = get('/drivers?license_status=expired')->assertOk();
+
+        expect(listedDriverNames($response))->toBe(['Carla Vencida']);
     });
 
     it('shows only drivers without a license', function () {
-        get('/drivers?license_status=none')
-            ->assertOk()
-            ->assertSee('Dora Sem')
-            ->assertDontSee('Ana Valida')
-            ->assertDontSee('Bruno Valido')
-            ->assertDontSee('Carla Vencida');
+        $response = get('/drivers?license_status=none')->assertOk();
+
+        expect(listedDriverNames($response))->toBe(['Dora Sem']);
     });
 
     it('combines category and status', function () {
-        get('/drivers?license_category=B&license_status=valid')
-            ->assertOk()
-            ->assertSee('Ana Valida')
-            ->assertDontSee('Bruno Valido')
-            ->assertDontSee('Carla Vencida')
-            ->assertDontSee('Dora Sem');
+        $response = get('/drivers?license_category=B&license_status=valid')->assertOk();
+
+        expect(listedDriverNames($response))->toBe(['Ana Valida']);
     });
 
     it('combines the search with the filters', function () {
-        get('/drivers?search=valid&license_category=B')
-            ->assertOk()
-            ->assertSee('Ana Valida')
-            ->assertDontSee('Bruno Valido')
-            ->assertDontSee('Carla Vencida')
-            ->assertDontSee('Dora Sem');
+        $response = get('/drivers?search=valid&license_category=B')->assertOk();
+
+        expect(listedDriverNames($response))->toBe(['Ana Valida']);
     });
 });
