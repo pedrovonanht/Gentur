@@ -1,7 +1,8 @@
 @props(['groups', 'extraParams' => []])
 
 @php
-    $hasActiveGroup = collect($groups)->contains(fn (array $group) => ! empty($group['current']));
+    // Um grupo sem a opção "Todos" ('allOption' => false) sempre tem um valor escolhido, então não conta como filtro ativo
+    $hasActiveGroup = collect($groups)->contains(fn (array $group) => ($group['allOption'] ?? true) && ! empty($group['current']));
     $hasActiveExtra = collect($extraParams)->contains(fn (string $param) => request()->filled($param));
     $hasActiveFilter = $hasActiveGroup || $hasActiveExtra;
 
@@ -14,7 +15,8 @@
 @endphp
 
 {{-- Painel de filtros sobre um fundo escurecido. Escolher não filtra: só o botão "Aplicar" envia (GET), e isso volta à página 1.
-     Cada grupo é uma lista com: 'param' (nome na URL), 'title', 'options' (valor => rótulo) e 'current' (valor ativo ou null).
+     Cada grupo é uma lista com: 'param' (nome na URL), 'title', 'options' (valor => rótulo), 'current' (valor ativo ou null)
+     e, se quiser, 'allOption' (false tira a opção "Todos", para listas que sempre têm um valor, como o ano).
      O slot "extra" recebe campos que não são listas de escolha (ex.: datas); "extraParams" são os nomes deles na URL --}}
 <div x-data="filterMenu(@js($initialChoices))" @keydown.escape.window="if (open) close()" :class="{ 'z-[45]': raised }" class="relative">
     <div x-show="open" x-cloak x-transition.opacity @click="close()" aria-hidden="true" class="fixed inset-0 bg-black/40"></div>
@@ -53,7 +55,8 @@
             @foreach ($groups as $group)
                 @php
                     // "Todos" vem primeiro e tem valor vazio: ao aplicar, tira o filtro
-                    $choices = ['' => 'Todos'] + $group['options'];
+                    $hasAllOption = $group['allOption'] ?? true;
+                    $choices = $hasAllOption ? ['' => 'Todos'] + $group['options'] : $group['options'];
                     $currentValue = (string) ($group['current'] ?? '');
                 @endphp
 
