@@ -22,6 +22,7 @@
     --color-heading: #383838;
     --color-ink: #212121;
     --color-muted: #9e9e9e;
+    --color-label: #7d7d7d;
     --color-placeholder: #bdbdbd;
     --color-line: #e5e5e5;
     --color-on-primary: #f2f2f2;
@@ -30,11 +31,26 @@
     --color-row-active: #f1eef6;
     --color-edit-action: #504773;
     --color-danger: #c53030;
+
+    /* Status da viagem (pílula da edição). O design só tem as três últimas cores; Automático e Agendada não existem nele */
+    --color-status-automatic: #2f80ed;
+    --color-status-scheduled: #bdbdbd;
+    --color-status-in-progress: #f2c94c;
+    --color-status-completed: #6fcf97;
+    --color-status-cancelled: #eb5757;
 }
 
 /* Colunas da tabela de veículos no desktop (as 8 colunas do Figma). Usada no cabeçalho e em cada linha */
 @utility vehicle-columns {
     grid-template-columns: 143px 155px 175px 146px 180px 154px 1fr 31px;
+}
+
+/* Colunas da tabela de viagens no desktop (as 8 colunas do Figma e o menu "⋯"). Os números são os
+   pixels do design em 1440px; em fr, as colunas encolhem juntas quando a tela é mais estreita */
+@utility trip-columns {
+    grid-template-columns:
+        minmax(0, 158fr) minmax(0, 140fr) minmax(0, 136fr) minmax(0, 103fr) minmax(0, 225fr)
+        minmax(0, 140fr) minmax(0, 124fr) minmax(0, 125fr) 31px;
 }
 
 /* Esconde elementos do Alpine até ele iniciar (evita o menu piscar aberto) */
