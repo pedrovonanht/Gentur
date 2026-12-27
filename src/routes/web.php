@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\UserController;
@@ -45,6 +46,8 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
         Route::put('/drivers/{driver}', [DriverController::class, 'update'])->name('drivers.update');
         Route::patch('/drivers/{driver}/photo', [DriverController::class, 'updatePhoto'])->name('drivers.photo.update');
         Route::delete('/drivers/{driver}', [DriverController::class, 'destroy'])->name('drivers.destroy');
+
+        Route::patch('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
         Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
 
