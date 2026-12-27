@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * O que fica guardado é só quais avisos cada usuário já viu (NotificationRead).
  * As datas e os horários dos textos são os de São Paulo; o banco guarda as viagens em UTC.
  *
- * @phpstan-type NotificationDraft array{message: string, url: string, key: string}
+ * @phpstan-type NotificationDraft array{title: string, message: string, url: string, key: string, occurredAt: CarbonImmutable}
  */
 class NotificationService
 {
@@ -35,9 +35,11 @@ class NotificationService
 
         foreach ($this->currentDrafts() as $draft) {
             $notifications[] = new Notification(
+                title: $draft['title'],
                 message: $draft['message'],
                 url: $draft['url'],
                 key: $draft['key'],
+                occurredAt: $draft['occurredAt'],
                 isNew: ! in_array($draft['key'], $seenKeys, true),
             );
         }
@@ -98,9 +100,12 @@ class NotificationService
             }
 
             $drafts[] = [
+                'title' => 'Viagem saindo em breve',
                 'message' => $this->tripLeavingMessage($trip),
                 'url' => route('trips.edit', $trip),
                 'key' => "trip-leaving-soon:{$trip->id}:{$trip->departure_at->timestamp}",
+                // O aviso passou a valer 24 horas antes da saída
+                'occurredAt' => $trip->departure_at->subHours(self::TRIP_WARNING_HOURS),
             ];
         }
 
@@ -142,9 +147,12 @@ class NotificationService
             $departureDay = $trip->localDepartureAt()->format('d/m');
 
             $drafts[] = [
+                'title' => 'CNH vencida na viagem',
                 'message' => "{$driverName} estará com a CNH vencida na viagem de {$departureDay}",
                 'url' => route('trips.edit', $trip),
                 'key' => "trip-license-expired:{$trip->id}:{$trip->departure_at->timestamp}:{$trip->driver_id}:{$licenseExpiresOn->toDateString()}",
+                // O problema surgiu na última vez que a viagem ou o motorista foi alterado
+                'occurredAt' => $this->lastChangeOf($trip),
             ];
         }
 
@@ -180,10 +188,17 @@ class NotificationService
 
             $daysUntilExpiry = (int) $today->diffInDays($licenseExpiresOn, false);
 
+            $hasExpired = $daysUntilExpiry < 0;
+
+            // Vencida: vale desde o dia do vencimento. Senão, desde que entrou na janela de 30 dias
+            $occurredAt = $hasExpired ? $licenseExpiresOn : $licenseExpiresOn->subDays(self::LICENSE_WARNING_DAYS);
+
             $drafts[] = [
+                'title' => $hasExpired ? 'CNH vencida' : 'CNH vencendo',
                 'message' => $this->licenseMessage($driver->name, $daysUntilExpiry),
                 'url' => route('drivers.index', ['driver' => $driver->id]),
                 'key' => "license-expiring:{$driver->id}:{$licenseExpiresOn->toDateString()}",
+                'occurredAt' => $occurredAt,
             ];
         }
 
@@ -202,6 +217,17 @@ class NotificationService
         };
 
         return "A CNH de {$driverName} {$when}";
+    }
+
+    // Os timestamps sempre existem; o "now" só cobre o tipo anulável do model
+    private function lastChangeOf(Trip $trip): CarbonImmutable
+    {
+        $now = CarbonImmutable::now();
+
+        $tripChangedAt = CarbonImmutable::instance($trip->updated_at ?? $now);
+        $driverChangedAt = CarbonImmutable::instance($trip->driver->updated_at ?? $now);
+
+        return $tripChangedAt->max($driverChangedAt);
     }
 
     private function tripLeavingMessage(Trip $trip): string
