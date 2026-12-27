@@ -1,0 +1,43 @@
+name: Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Vulnerabilidades novas aparecem sem nenhuma mudança no código: a checagem semanal pega essas.
+  schedule:
+    - cron: "0 9 * * 1"
+
+# Um push novo na mesma branch/PR cancela a execução anterior, que já está obsoleta.
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Só falha com vulnerabilidade crítica. As de severidade menor aparecem no log, mas não barram o merge.
+jobs:
+  composer:
+    name: Composer audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Mesmo comando do ambiente local; o ./in monta a imagem do PHP.
+      - run: ./in composer audit:critical
+
+  npm:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # O npm audit lê só o package-lock.json, então não precisa do npm ci.
+      - run: npm --prefix src run audit:critical
