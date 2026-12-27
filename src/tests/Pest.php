@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -266,6 +267,57 @@ function apiTripNames(TestResponse $response): array
     $names = $response->json('data.*.name');
 
     return $names;
+}
+
+/**
+ * The totals of the statistics page: the trips of the year, all together and by status.
+ * Reads the "totals" variable of the view, e.g. ['all' => 5, 'scheduled' => 1, 'in_progress' => 1, 'completed' => 2, 'cancelled' => 1].
+ *
+ * @param  TestResponse<Response>  $response
+ * @return array<string, int>
+ */
+function statisticsTotals(TestResponse $response): array
+{
+    $response->assertOk();
+
+    /** @var array<string, int> $totals */
+    $totals = $response->viewData('totals');
+
+    return $totals;
+}
+
+/**
+ * The twelve months of the statistics page, from January to December, each one with its trips by status and its total.
+ * Reads the "months" variable of the view.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<array<string, int>>
+ */
+function statisticsMonths(TestResponse $response): array
+{
+    $response->assertOk();
+
+    /** @var list<array<string, int>> $months */
+    $months = $response->viewData('months');
+
+    return $months;
+}
+
+/**
+ * One month of the statistics page, from 1 (January) to 12 (December).
+ *
+ * @param  TestResponse<Response>  $response
+ * @return array<string, int>
+ */
+function statisticsOfMonth(TestResponse $response, int $month): array
+{
+    foreach (statisticsMonths($response) as $monthStatistics) {
+        if ($monthStatistics['month'] === $month) {
+            return $monthStatistics;
+        }
+    }
+
+    throw new RuntimeException("The statistics page has no month {$month}.");
 }
 
 /**
