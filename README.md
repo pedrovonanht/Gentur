@@ -9,6 +9,10 @@ O `./setup.sh` cria um administrador inicial (`php artisan db:seed`) com os dado
 - PHP: Pint (`./in composer lint`) e Larastan nível 8 (`./in composer stan`; `./stan-changed` analisa só o que mudou).
 - JS: ESLint (`npm --prefix src run lint:check`) e Prettier (`npm --prefix src run format:check` / `format:fix`).
 
+## Audit de dependências
+
+- O workflow `audit.yml` roda a cada PR, a cada push na `main` e toda segunda-feira, e falha só com vulnerabilidade **crítica** (as menores aparecem no log). Localmente: `./in composer audit:critical` (PHP) e `npm --prefix src run audit:critical` (JS).
+
 ## Testes
 
 - Pest 4. `./test` roda a suíte inteira, do zero e num só comando (é o mesmo do CI): prepara imagem, vendor, `.env`, Postgres saudável e o banco `gentur_test` (`./setup.sh --minimal`) e só então roda `composer test`. Para focar num teste com o ambiente já pronto: `./in vendor/bin/pest --filter "texto do teste"`.

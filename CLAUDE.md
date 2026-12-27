@@ -17,6 +17,15 @@ PHP roda só no container (use `./in`); Node roda no host, dentro de `src/`.
 | JS (ESLint) | `npm --prefix src run lint:check` / `lint:fix` |
 | Formatação JS (Prettier) | `npm --prefix src run format:check` / `format:fix` |
 
+### Audit de dependências
+
+Falha só com vulnerabilidade **crítica**; as de severidade menor aparecem no log, mas não barram o merge.
+
+| O quê | Comando |
+| --- | --- |
+| Composer | `./in composer audit:critical` |
+| npm | `npm --prefix src run audit:critical` |
+
 ### Larastan
 
 1. **Não use `@phpstan-ignore` (nem `ignoreErrors` no `phpstan.neon` nem baseline) para silenciar um aviso.** Corrija o tipo ou a lógica (PHPDoc/generics, type hint, cast, checagem de `null`). Só ignore quando for um falso positivo comprovado, com comentário explicando o porquê, e avise o usuário.
@@ -46,7 +55,7 @@ Os testes de JS ficam em `src/tests/js/unit/` e cobrem a lógica dos componentes
 
 ## CI
 
-`.github/workflows/lint.yml` e `tests.yml` rodam os mesmos comandos das tabelas acima. Não ponha lógica de preparo de ambiente no YAML: ela fica nos scripts (`setup.sh`, `test`), para local e CI nunca divergirem.
+`.github/workflows/lint.yml`, `tests.yml` e `audit.yml` rodam os mesmos comandos das tabelas acima. Não ponha lógica de preparo de ambiente no YAML: ela fica nos scripts (`setup.sh`, `test`), para local e CI nunca divergirem.
 
 # Contexto do projeto
 
