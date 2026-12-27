@@ -8,7 +8,7 @@ namespace App\Enums\Concerns;
 trait HasOptions
 {
     /**
-     * @return array<string, string> valor => rótulo (ex.: ['bus' => 'Ônibus Rodoviário'])
+     * @return array<int|string, string> valor => rótulo (ex.: ['bus' => 'Ônibus Rodoviário'])
      */
     public static function options(): array
     {

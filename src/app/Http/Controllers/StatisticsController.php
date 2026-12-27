@@ -25,7 +25,7 @@ class StatisticsController extends Controller
             'percentages' => $statistics->percentages,
             'averagePerMonth' => $statistics->averagePerMonth,
             'months' => $statistics->months,
-            'monthNames' => Month::names(),
+            'monthNames' => Month::options(),
         ]);
     }
 }

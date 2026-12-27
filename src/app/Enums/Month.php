@@ -2,9 +2,13 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasOptions;
+
 // O valor de cada case é o número do mês, o mesmo que o Carbon devolve em ->month
 enum Month: int
 {
+    use HasOptions;
+
     case January = 1;
     case February = 2;
     case March = 3;
@@ -34,19 +38,5 @@ enum Month: int
             self::November => 'Novembro',
             self::December => 'Dezembro',
         };
-    }
-
-    /**
-     * @return array<int, string> número do mês => nome (ex.: [1 => 'Janeiro'])
-     */
-    public static function names(): array
-    {
-        $names = [];
-
-        foreach (self::cases() as $month) {
-            $names[$month->value] = $month->label();
-        }
-
-        return $names;
     }
 }
