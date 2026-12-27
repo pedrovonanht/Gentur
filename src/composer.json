@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "Teste Coinpel",
+    "name": "pedrovonanht/gentur",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Sistema administrativo para gerenciar viagens de turismo, veículos e motoristas.",
+    "keywords": ["laravel", "turismo", "viagens"],
     "license": "MIT",
     "require": {
         "php": "^8.2",
