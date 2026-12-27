@@ -58,7 +58,7 @@ export default function filterMenu(initialChoices = {}) {
       this.chosen[group] = radio.value;
     },
 
-    // "Todos" tem valor vazio. Tirá-lo dos dados enviados evita "?type=" solto na URL.
+    // "Todos" tem valor vazio, e um campo de data em branco também. Tirá-los dos dados enviados evita "?type=" solto na URL.
     // O navegador dispara "formdata" ao montar o que vai ser enviado, e ali ainda dá para mexer
     removeEmptyChoices(event) {
       const radios = this.$refs.form.querySelectorAll("input[type=radio]");
@@ -66,6 +66,14 @@ export default function filterMenu(initialChoices = {}) {
       radios.forEach((radio) => {
         if (radio.checked && radio.value === "") {
           event.formData.delete(radio.name);
+        }
+      });
+
+      const dateFields = this.$refs.form.querySelectorAll("input[type=date]");
+
+      dateFields.forEach((dateField) => {
+        if (dateField.value === "") {
+          event.formData.delete(dateField.name);
         }
       });
     },
