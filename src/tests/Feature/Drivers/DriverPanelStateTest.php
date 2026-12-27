@@ -103,3 +103,32 @@ describe('side panel of the drivers page', function () {
         });
     });
 });
+
+/*
+ * Os avisos do sino abrem o motorista pela URL: /drivers?driver={id} abre o painel já na edição.
+ */
+describe('side panel opened by the URL', function () {
+    it('opens in edit mode for the driver given in the URL', function () {
+        signIn();
+        $driver = Driver::factory()->create(['name' => 'Maria Souza', 'license_expires_at' => '2027-01-20']);
+
+        get("/drivers?driver={$driver->id}")->assertViewHas('panelState', function (array $panel) use ($driver) {
+            return $panel['open'] === true
+                && $panel['mode'] === 'edit'
+                && $panel['item']['id'] === $driver->id
+                && $panel['item']['label'] === 'Maria Souza'
+                && $panel['values']['name'] === 'Maria Souza'
+                && $panel['values']['license_expires_at'] === '2027-01-20';
+        });
+    });
+
+    it('stays closed when the driver given in the URL does not exist', function () {
+        signIn();
+
+        get('/drivers?driver=999')->assertViewHas('panelState', function (array $panel) {
+            return $panel['open'] === false
+                && $panel['mode'] === 'create'
+                && $panel['item'] === null;
+        });
+    });
+});

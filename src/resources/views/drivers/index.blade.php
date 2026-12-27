@@ -40,7 +40,13 @@
         />
     </x-slot:toolbar>
 
-    <div x-data="crudPage(@js($panelState))" @open-create-panel.window="openCreate()" @keydown.escape.window="escape()">
+    {{-- O link do sino (/drivers?driver=3) abre o motorista na edição, já rolada até a CNH, que é o que o aviso pede para conferir --}}
+    <div
+        x-data="crudPage(@js($panelState))"
+        x-init="if (panelOpen && new URLSearchParams(window.location.search).has('driver')) scrollToSection('driver-form-license')"
+        @open-create-panel.window="openCreate()"
+        @keydown.escape.window="escape()"
+    >
         {{-- Lista: um cartão por motorista, em duas colunas no desktop. Clicar no cartão abre os detalhes;
              o menu "⋯" tem Editar e Deletar --}}
         <section class="mt-6 px-4 lg:mt-[15px] lg:pr-8 lg:pl-[22px]" aria-label="Motoristas">

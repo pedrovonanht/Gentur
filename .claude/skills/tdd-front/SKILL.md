@@ -48,6 +48,15 @@ Se a funcionalidade não foi informada, pergunte qual é. Se o caminho dos teste
 - Não coloque regra de negócio nem consulta ao banco na view.
 - Extraia um componente só quando o trecho se repetir.
  
+# Menus, modais e painéis com fundo escurecido
+ 
+Todo menu, modal ou painel que escurece a página (filtro, sino de notificações) precisa subir acima do resto com um `z-index`. **Esse `z-index` nunca acompanha `open` direto:** ele desce junto com o `x-show`, e o fundo, que ainda está sumindo na transição de saída, passa por cima do botão e pisca.
+ 
+- Use um estado `raised` separado de `open`. Ao abrir: `clearTimeout`, `raised = true`, `open = true`. Ao fechar: `open = false` e, num `setTimeout` de `LEAVE_TRANSITION_MS` (200ms, um pouco mais que os 150ms do `x-transition`), `raised = false`. A classe do `z-index` usa `raised`, não `open`.
+- Reabrir antes do fim do tempo cancela a descida (`clearTimeout`).
+- Copie o padrão de `src/resources/js/filter-menu.js` ou `src/resources/js/notification-bell.js` e cubra com um teste Vitest com `vi.useFakeTimers()`: `raised` segue verdadeiro depois de fechar e cai após o tempo.
+- No Chrome, confira o piscar: feche o painel e leia o `z-index` do contêiner logo depois (deve seguir alto) e após 300ms (deve voltar ao normal).
+ 
 # Resumo final
  
 Escreva na conversa, de forma breve:

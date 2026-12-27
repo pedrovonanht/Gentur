@@ -4,6 +4,8 @@ use App\Models\Driver;
 use App\Models\Trip;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\Notifications\Notification;
+use App\Services\Notifications\NotificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -253,6 +255,25 @@ function listedTripNames(TestResponse $response): array
 }
 
 /**
+ * The names of the drivers the list page received, in the order they are shown.
+ * Reads the paginated "drivers" variable of the view, not the HTML: the bell lists driver names on every page.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<string>
+ */
+function listedDriverNames(TestResponse $response): array
+{
+    /** @var AbstractPaginator<int, Driver> $drivers */
+    $drivers = $response->viewData('drivers');
+
+    $names = $drivers->getCollection()
+        ->map(fn (Driver $driver): string => $driver->name)
+        ->all();
+
+    return array_values($names);
+}
+
+/**
  * The names of the trips the API answered with, in the order they come.
  * Reads the JSON the way a client would, so a test checks which trips are listed and in what order.
  *
@@ -318,6 +339,44 @@ function statisticsOfMonth(TestResponse $response, int $month): array
     }
 
     throw new RuntimeException("The statistics page has no month {$month}.");
+}
+
+/**
+ * The notifications of the bell, as the message and the link of each one, in the order they are shown.
+ * Without a user, it asks for a new one: the notifications themselves do not depend on who looks at them.
+ *
+ * @return list<array{message: string, url: string}>
+ */
+function notifications(?User $user = null): array
+{
+    $user ??= User::factory()->passwordChanged()->create();
+
+    $notifications = app(NotificationService::class)->for($user);
+
+    return array_map(
+        fn (Notification $notification): array => ['message' => $notification->message, 'url' => $notification->url],
+        $notifications,
+    );
+}
+
+/**
+ * The messages of the notifications this user has not seen yet (the ones the bell paints with another color).
+ *
+ * @return list<string>
+ */
+function newNotificationMessages(User $user): array
+{
+    $notifications = app(NotificationService::class)->for($user);
+
+    $newNotifications = array_filter(
+        $notifications,
+        fn (Notification $notification): bool => $notification->isNew,
+    );
+
+    return array_values(array_map(
+        fn (Notification $notification): string => $notification->message,
+        $newNotifications,
+    ));
 }
 
 /**
