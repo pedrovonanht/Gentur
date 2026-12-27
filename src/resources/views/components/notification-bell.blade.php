@@ -26,7 +26,7 @@
     x-data="notificationBell(@js(route('notifications.read')), @js($newCount))"
     @keydown.escape.window="if (open) close()"
     :class="{ 'z-[45]': raised }"
-    class="relative mb-3.5"
+    class="relative mb-3.5 pt-2"
 >
     <div x-show="open" x-cloak x-transition.opacity @click="close()" aria-hidden="true" class="fixed inset-0 bg-black/40"></div>
 
