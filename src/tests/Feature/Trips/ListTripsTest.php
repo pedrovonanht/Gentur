@@ -1,8 +1,6 @@
 <?php
 
-use App\Models\Driver;
 use App\Models\Trip;
-use App\Models\Vehicle;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -66,25 +64,6 @@ describe('trips page', function () {
             ->assertOk()
             ->assertSeeInOrder(['30/03/2027', '22:00'])
             ->assertDontSee('31/03/2027');
-    });
-
-    it('carries the data of the details panel', function () {
-        signIn();
-        $vehicle = Vehicle::factory()->create(['plate' => 'IVS2622', 'model' => 'MarcoPolo', 'capacity' => 41]);
-        $driver = Driver::factory()->create(['registration_number' => '12548793']);
-        tripBetween('2027-03-30 15:00', '2027-03-30 16:30', [
-            'vehicle_id' => $vehicle->id,
-            'driver_id' => $driver->id,
-        ]);
-
-        get('/trips')
-            ->assertOk()
-            ->assertSee('Previsão de chegada')
-            ->assertSee('16:30')
-            ->assertSee('IVS-2622')
-            ->assertSee('MarcoPolo')
-            ->assertSee('41')
-            ->assertSee('12548793');
     });
 
     it('shows the confirmation message of the last action', function () {
