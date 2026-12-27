@@ -1,10 +1,12 @@
-@props(['groups'])
+@props(['groups', 'extraParams' => []])
 
 @php
-    $hasActiveFilter = collect($groups)->contains(fn (array $group) => ! empty($group['current']));
+    $hasActiveGroup = collect($groups)->contains(fn (array $group) => ! empty($group['current']));
+    $hasActiveExtra = collect($extraParams)->contains(fn (string $param) => request()->filled($param));
+    $hasActiveFilter = $hasActiveGroup || $hasActiveExtra;
 
     // O que já está na URL e não é deste filtro (ex.: a busca) segue junto quando o formulário é enviado
-    $filterParams = collect($groups)->pluck('param')->push('page')->all();
+    $filterParams = collect($groups)->pluck('param')->merge($extraParams)->push('page')->all();
     $otherParams = collect(request()->query())->except($filterParams)->filter(fn ($value) => is_scalar($value));
 
     // A opção marcada em cada grupo ao abrir a página ('' = Todos)
@@ -12,7 +14,8 @@
 @endphp
 
 {{-- Painel de filtros sobre um fundo escurecido. Escolher não filtra: só o botão "Aplicar" envia (GET), e isso volta à página 1.
-     Cada grupo é uma lista com: 'param' (nome na URL), 'title', 'options' (valor => rótulo) e 'current' (valor ativo ou null) --}}
+     Cada grupo é uma lista com: 'param' (nome na URL), 'title', 'options' (valor => rótulo) e 'current' (valor ativo ou null).
+     O slot "extra" recebe campos que não são listas de escolha (ex.: datas); "extraParams" são os nomes deles na URL --}}
 <div x-data="filterMenu(@js($initialChoices))" @keydown.escape.window="if (open) close()" :class="{ 'z-[45]': raised }" class="relative">
     <div x-show="open" x-cloak x-transition.opacity @click="close()" aria-hidden="true" class="fixed inset-0 bg-black/40"></div>
 
@@ -77,6 +80,10 @@
                     </div>
                 </fieldset>
             @endforeach
+
+            @isset($extra)
+                {{ $extra }}
+            @endisset
         </div>
 
         <button

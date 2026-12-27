@@ -1,16 +1,27 @@
-@props(['name', 'label', 'options', 'placeholder' => 'Selecione'])
+@props(['name', 'label', 'options', 'placeholder' => 'Selecione', 'selected' => null, 'large' => false])
 
 {{-- Lista de escolha: mesmo visual do x-form.input, com a seta do design. "options" é valor => rótulo; a primeira opção, vazia, é "Selecione"
-     (ou o "placeholder" dado; com placeholder nulo não há opção vazia, como no Sim/Não) --}}
+     (ou o "placeholder" dado; com placeholder nulo não há opção vazia, como no Sim/Não).
+     "selected" marca a opção inicial nas páginas de formulário inteiro (viagens); nos painéis, o x-model faz isso.
+     "large" é o tamanho desses formulários de página inteira; o padrão é o dos painéis laterais --}}
 <div>
-    <label for="{{ $name }}" class="block text-sm leading-4 text-muted">{{ $label }}</label>
+    <label
+        for="{{ $name }}"
+        @class([
+            'block',
+            'text-sm leading-4 text-muted' => ! $large,
+            'font-menu text-base leading-[19px] text-label' => $large,
+        ])
+    >{{ $label }}</label>
 
-    <div class="relative mt-[13px]">
+    <div @class(['relative', 'mt-[13px]' => ! $large, 'mt-[11px]' => $large])>
         <select
             id="{{ $name }}"
             name="{{ $name }}"
             {{ $attributes->class([
-                'h-[37px] w-full cursor-pointer appearance-none rounded-[5px] border bg-white pr-12 pl-[15px] text-sm text-heading focus:outline-2 focus:outline-primary',
+                'w-full cursor-pointer appearance-none rounded-[5px] border bg-white pr-12 text-heading focus:outline-2 focus:outline-primary',
+                'h-[37px] pl-[15px] text-sm' => ! $large,
+                'h-[45px] pl-[30px] text-base' => $large,
                 'border-red-500' => $errors->has($name),
                 'border-line' => ! $errors->has($name),
             ]) }}
@@ -19,7 +30,7 @@
                 <option value="">{{ $placeholder }}</option>
             @endif
             @foreach ($options as $optionValue => $optionLabel)
-                <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
+                <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) $selected)>{{ $optionLabel }}</option>
             @endforeach
         </select>
 

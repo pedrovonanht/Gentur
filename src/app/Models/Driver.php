@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\DriverFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -57,6 +58,14 @@ class Driver extends Model
             'license_category' => LicenseCategory::class,
             'license_expires_at' => 'date',
         ];
+    }
+
+    /**
+     * @return HasMany<Trip, $this>
+     */
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
     }
 
     /**

@@ -41,9 +41,18 @@ class VehicleService
         $vehicle->update($data);
     }
 
-    public function delete(Vehicle $vehicle): void
+    /**
+     * Veículo com viagens não é deletado (o banco também impede, com a chave estrangeira "restrict").
+     */
+    public function delete(Vehicle $vehicle): DeleteVehicleResult
     {
+        if ($vehicle->trips()->exists()) {
+            return DeleteVehicleResult::HasTrips;
+        }
+
         $vehicle->delete();
+
+        return DeleteVehicleResult::Deleted;
     }
 
     /**

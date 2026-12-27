@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\FirstAccessController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\TripController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -43,5 +44,12 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
         Route::put('/drivers/{driver}', [DriverController::class, 'update'])->name('drivers.update');
         Route::patch('/drivers/{driver}/photo', [DriverController::class, 'updatePhoto'])->name('drivers.photo.update');
         Route::delete('/drivers/{driver}', [DriverController::class, 'destroy'])->name('drivers.destroy');
+
+        Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
+        Route::get('/trips/create', [TripController::class, 'create'])->name('trips.create');
+        Route::post('/trips', [TripController::class, 'store'])->name('trips.store');
+        Route::get('/trips/{trip}/edit', [TripController::class, 'edit'])->name('trips.edit');
+        Route::put('/trips/{trip}', [TripController::class, 'update'])->name('trips.update');
+        Route::delete('/trips/{trip}', [TripController::class, 'destroy'])->name('trips.destroy');
     });
 });

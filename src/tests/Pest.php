@@ -1,8 +1,13 @@
 <?php
 
+use App\Models\Driver;
+use App\Models\Trip;
 use App\Models\User;
+use App\Models\Vehicle;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -137,6 +142,113 @@ function driverFormData(array $overrides = []): array
         'license_number' => '12345678901',
         'license_expires_at' => '2030-12-31',
     ], $overrides);
+}
+
+/**
+ * The instant of a date and time typed in São Paulo, the way administrators type them.
+ * Use it to create trips with tripBetween() and to freeze the clock with travelTo().
+ */
+function saoPauloTime(string $wallClockTime): CarbonImmutable
+{
+    return CarbonImmutable::parse($wallClockTime, 'America/Sao_Paulo')->utc();
+}
+
+/**
+ * Valid data for the trip form: each test overrides only the field it is about.
+ * Dates and times come as the browser sends them (YYYY-MM-DD and HH:MM), in São Paulo time.
+ * The status is not here: only the edit page has it.
+ *
+ * @param  array<string, string|null>  $overrides
+ * @return array<string, string|null>
+ */
+function tripFormData(Vehicle $vehicle, Driver $driver, array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'ChocoFest',
+        'departure_date' => '2027-03-30',
+        'departure_time' => '15:00',
+        'arrival_date' => '2027-03-30',
+        'arrival_time' => '22:00',
+        'origin' => 'Pelotas',
+        'destination' => 'Gramado',
+        'category' => 'tourism',
+        'vehicle_id' => (string) $vehicle->id,
+        'driver_id' => (string) $driver->id,
+        'ticket_price' => '40,00',
+    ], $overrides);
+}
+
+/**
+ * The bus "202 - Ônibus Trucado 125", with 45 seats unless the test says otherwise.
+ * The factory draws the type and the capacity, which the trip rules depend on.
+ * A test with two vehicles gives each one its own prefix, because the prefix is unique.
+ */
+function bus(int $capacity = 45, string $prefix = '202'): Vehicle
+{
+    return Vehicle::factory()->create([
+        'prefix' => $prefix,
+        'name' => 'Ônibus Trucado 125',
+        'type' => 'bus',
+        'capacity' => $capacity,
+    ]);
+}
+
+/**
+ * A van, with 8 seats unless the test says otherwise.
+ */
+function van(int $capacity = 8, string $prefix = '303'): Vehicle
+{
+    return Vehicle::factory()->create([
+        'prefix' => $prefix,
+        'name' => 'Van Executiva',
+        'type' => 'van',
+        'capacity' => $capacity,
+    ]);
+}
+
+/**
+ * A driver with a license valid for the trips of the tests (they are all in 2027).
+ * The factory draws the category, which the trip rules depend on.
+ */
+function licensedDriver(string $category = 'D', string $expiresAt = '2030-12-31', string $name = 'Carlos Roberto'): Driver
+{
+    return Driver::factory()->create([
+        'name' => $name,
+        'license_category' => $category,
+        'license_expires_at' => $expiresAt,
+    ]);
+}
+
+/**
+ * Creates a trip that leaves and arrives at the given São Paulo times, e.g. tripBetween('2027-03-30 15:00', '2027-03-30 22:00').
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function tripBetween(string $departure, string $arrival, array $attributes = []): Trip
+{
+    return Trip::factory()->create(array_merge([
+        'departure_at' => saoPauloTime($departure),
+        'arrival_at' => saoPauloTime($arrival),
+    ], $attributes));
+}
+
+/**
+ * The names of the trips the list page received, in the order they are shown.
+ * Reads the paginated "trips" variable of the view, so a test checks which trips are listed and in what order.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<string>
+ */
+function listedTripNames(TestResponse $response): array
+{
+    /** @var AbstractPaginator<int, Trip> $trips */
+    $trips = $response->viewData('trips');
+
+    $names = $trips->getCollection()
+        ->map(fn (Trip $trip): string => $trip->name)
+        ->all();
+
+    return array_values($names);
 }
 
 /**

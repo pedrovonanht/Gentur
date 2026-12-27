@@ -11,7 +11,7 @@
             <x-sidebar.item label="Motoristas" icon="drivers" :href="route('drivers.index')" :active="request()->routeIs('drivers.*')" />
             <x-sidebar.item label="Estatísticas" icon="statistics" />
             <x-sidebar.item label="Veículos" icon="vehicles" :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')" />
-            <x-sidebar.item label="Viagens" icon="trips" />
+            <x-sidebar.item label="Viagens" icon="trips" :href="route('trips.index')" :active="request()->routeIs('trips.*')" />
             <x-sidebar.item label="Contratos" icon="contracts" />
             <x-sidebar.item label="Pacotes" icon="packages" />
         </ul>
