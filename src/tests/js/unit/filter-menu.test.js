@@ -51,4 +51,31 @@ describe("filterMenu", () => {
       expect(formData.has("departure_until")).toBe(false);
     });
   });
+
+  describe("choose", () => {
+    // Um grupo sem "Todos" (ex.: o ano das estatísticas) não tem radio de valor vazio
+    function makeMenuWithoutAllOption() {
+      const menu = filterMenu({ year: "2027" });
+
+      menu.$refs = { form: { querySelector: () => null } };
+
+      return menu;
+    }
+
+    it("keeps the year when the chosen year is clicked again, because there is no 'Todos' to go back to", () => {
+      const menu = makeMenuWithoutAllOption();
+
+      menu.choose({ target: { name: "year", value: "2027" } });
+
+      expect(menu.chosen.year).toBe("2027");
+    });
+
+    it("chooses another year", () => {
+      const menu = makeMenuWithoutAllOption();
+
+      menu.choose({ target: { name: "year", value: "2026" } });
+
+      expect(menu.chosen.year).toBe("2026");
+    });
+  });
 });

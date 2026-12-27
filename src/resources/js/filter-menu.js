@@ -39,7 +39,8 @@ export default function filterMenu(initialChoices = {}) {
       }, LEAVE_TRANSITION_MS);
     },
 
-    // Um radio não desmarca sozinho: clicar de novo na opção já escolhida marca "Todos" (sem filtro)
+    // Um radio não desmarca sozinho: clicar de novo na opção já escolhida marca "Todos" (sem filtro).
+    // Um grupo sem "Todos" mantém a escolha
     choose(event) {
       const radio = event.target;
       const group = radio.name;
@@ -49,6 +50,10 @@ export default function filterMenu(initialChoices = {}) {
         const allOption = this.$refs.form.querySelector(
           `input[type=radio][name="${group}"][value=""]`,
         );
+
+        if (allOption === null) {
+          return;
+        }
 
         allOption.checked = true;
         this.chosen[group] = "";
