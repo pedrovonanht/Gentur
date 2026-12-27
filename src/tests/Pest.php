@@ -252,6 +252,23 @@ function listedTripNames(TestResponse $response): array
 }
 
 /**
+ * The names of the trips the API answered with, in the order they come.
+ * Reads the JSON the way a client would, so a test checks which trips are listed and in what order.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return list<string>
+ */
+function apiTripNames(TestResponse $response): array
+{
+    $response->assertOk();
+
+    /** @var list<string> $names */
+    $names = $response->json('data.*.name');
+
+    return $names;
+}
+
+/**
  * A profile photo ready to be sent in a form. It is a fake file (no GD needed), reported as JPEG.
  */
 function fakeDriverPhoto(int $kilobytes = 100): UploadedFile
