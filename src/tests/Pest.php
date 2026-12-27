@@ -4,6 +4,8 @@ use App\Models\Driver;
 use App\Models\Trip;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\Notifications\Notification;
+use App\Services\Notifications\NotificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -318,6 +320,44 @@ function statisticsOfMonth(TestResponse $response, int $month): array
     }
 
     throw new RuntimeException("The statistics page has no month {$month}.");
+}
+
+/**
+ * The notifications of the bell, as the message and the link of each one, in the order they are shown.
+ * Without a user, it asks for a new one: the notifications themselves do not depend on who looks at them.
+ *
+ * @return list<array{message: string, url: string}>
+ */
+function notifications(?User $user = null): array
+{
+    $user ??= User::factory()->passwordChanged()->create();
+
+    $notifications = app(NotificationService::class)->for($user);
+
+    return array_values(array_map(
+        fn (Notification $notification): array => ['message' => $notification->message, 'url' => $notification->url],
+        $notifications,
+    ));
+}
+
+/**
+ * The messages of the notifications this user has not seen yet (the ones the bell paints with another color).
+ *
+ * @return list<string>
+ */
+function newNotificationMessages(User $user): array
+{
+    $notifications = app(NotificationService::class)->for($user);
+
+    $newNotifications = array_filter(
+        $notifications,
+        fn (Notification $notification): bool => $notification->isNew,
+    );
+
+    return array_values(array_map(
+        fn (Notification $notification): string => $notification->message,
+        $newNotifications,
+    ));
 }
 
 /**
