@@ -80,4 +80,76 @@ function date(value) {
   return `${day}/${month}/${year}`;
 }
 
-export default { cpf, phone, zipCode, date };
+// As datas do sistema são mostradas no horário de São Paulo (o servidor guarda em UTC)
+const LOCAL_TIMEZONE = "America/Sao_Paulo";
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MILLISECONDS_PER_DAY = MINUTES_PER_DAY * MILLISECONDS_PER_MINUTE;
+
+// O dia de calendário de São Paulo, como número de dias, para comparar "hoje" com "ontem"
+function localDayNumber(moment) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: LOCAL_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(moment);
+
+  const year = Number(parts.find((part) => part.type === "year").value);
+  const month = Number(parts.find((part) => part.type === "month").value);
+  const day = Number(parts.find((part) => part.type === "day").value);
+
+  return Date.UTC(year, month - 1, day) / MILLISECONDS_PER_DAY;
+}
+
+// 2026-12-25T11:00:00-03:00 → "25 dez"
+function dayAndMonth(moment) {
+  const parts = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: LOCAL_TIMEZONE,
+    day: "numeric",
+    month: "short",
+  }).formatToParts(moment);
+
+  const day = parts.find((part) => part.type === "day").value;
+  const monthWithDot = parts.find((part) => part.type === "month").value;
+  const month = monthWithDot.replace(".", "");
+
+  return `${day} ${month}`;
+}
+
+// Data com horário (ISO 8601) → "agora", "há 5 min", "há 2 h", "ontem" ou "25 dez".
+// "now" existe para os testes fixarem o momento atual.
+function timeAgo(isoDate, now = new Date()) {
+  const moment = new Date(isoDate);
+
+  if (Number.isNaN(moment.getTime())) {
+    return "";
+  }
+
+  const minutesAgo = Math.floor(
+    (now.getTime() - moment.getTime()) / MILLISECONDS_PER_MINUTE,
+  );
+
+  if (minutesAgo < 1) {
+    return "agora";
+  }
+
+  if (minutesAgo < MINUTES_PER_HOUR) {
+    return `há ${minutesAgo} min`;
+  }
+
+  if (minutesAgo < MINUTES_PER_DAY) {
+    return `há ${Math.floor(minutesAgo / MINUTES_PER_HOUR)} h`;
+  }
+
+  const daysAgo = localDayNumber(now) - localDayNumber(moment);
+
+  if (daysAgo === 1) {
+    return "ontem";
+  }
+
+  return dayAndMonth(moment);
+}
+
+export default { cpf, phone, zipCode, date, timeAgo };
