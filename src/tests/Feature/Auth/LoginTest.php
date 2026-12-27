@@ -30,7 +30,7 @@ describe('protected pages', function () {
     it('lets logged-in users in', function () {
         signIn();
 
-        get('/')->assertOk();
+        get('/')->assertRedirect('/trips');
     });
 });
 
