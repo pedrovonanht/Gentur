@@ -4,30 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Enums\TripCategory;
 use App\Enums\TripStatus;
-use App\Enums\VehicleType;
+use App\Http\Requests\Trips\TripFiltersRequest;
 use App\Http\Requests\Trips\TripRequest;
 use App\Models\Trip;
 use App\Services\Trips\SaveTripResult;
 use App\Services\Trips\TripService;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class TripController extends Controller
 {
     public function __construct(private readonly TripService $tripService) {}
 
-    public function index(Request $request): View
+    public function index(TripFiltersRequest $request): View
     {
-        $search = $request->string('search')->trim()->toString();
-
-        // Valor que não existe na enum (ex.: ?status=abc) vira null: sem filtro
-        $status = $request->enum('status', TripStatus::class);
-        $vehicleType = $request->enum('vehicle_type', VehicleType::class);
-
-        $departureFrom = $this->localDayFromQuery($request, 'departure_from');
-        $departureUntil = $this->localDayFromQuery($request, 'departure_until');
+        $search = $request->search();
+        $status = $request->status();
+        $vehicleType = $request->vehicleType();
+        $departureFrom = $request->departureFrom();
+        $departureUntil = $request->departureUntil();
 
         $trips = $this->tripService->list($search, $status, $vehicleType, $departureFrom, $departureUntil);
 
@@ -101,21 +96,5 @@ class TripController extends Controller
     private function backWithError(string $field, string $message): RedirectResponse
     {
         return back()->withErrors([$field => $message])->withInput();
-    }
-
-    /**
-     * O dia digitado no filtro (YYYY-MM-DD) como o início desse dia em São Paulo.
-     * Texto que não é uma data (ex.: ?departure_from=abc) vira null: sem filtro.
-     */
-    private function localDayFromQuery(Request $request, string $field): ?CarbonImmutable
-    {
-        $typedDay = $request->string($field)->toString();
-
-        if (! CarbonImmutable::canBeCreatedFromFormat($typedDay, 'Y-m-d')) {
-            return null;
-        }
-
-        // O "!" zera o horário: sem ele, o dia começaria na hora em que a requisição chegou
-        return CarbonImmutable::createFromFormat('!Y-m-d', $typedDay, config()->string('app.local_timezone'));
     }
 }
