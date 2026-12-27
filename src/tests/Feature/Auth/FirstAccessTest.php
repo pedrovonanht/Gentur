@@ -47,7 +47,7 @@ describe('choosing a new password', function () {
         $user->refresh();
         expect(Hash::check('new-password-123', $user->password))->toBeTrue();
         expect($user->must_change_password)->toBeFalse();
-        get('/')->assertRedirect('/trips');
+        get('/')->assertRedirect('/drivers');
     });
 
     it('requires at least 8 characters', function () {
