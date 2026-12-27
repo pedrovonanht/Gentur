@@ -16,7 +16,6 @@ export default function statisticsChart({ months, monthNames, statuses }) {
       return this.chosenStatus === status;
     },
 
-    // Os status que a legenda e as barras mostram agora
     get shownStatuses() {
       if (this.chosenStatus === "all") {
         return statuses;
@@ -29,7 +28,6 @@ export default function statisticsChart({ months, monthNames, statuses }) {
       return this.shownStatuses;
     },
 
-    // Quantas viagens o mês mostra: todas ou só as do status escolhido
     tripsShownIn(monthStatistics) {
       if (this.chosenStatus === "all") {
         return monthStatistics.total;

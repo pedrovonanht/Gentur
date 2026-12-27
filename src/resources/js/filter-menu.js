@@ -40,7 +40,7 @@ export default function filterMenu(initialChoices = {}) {
     },
 
     // Um radio não desmarca sozinho: clicar de novo na opção já escolhida marca "Todos" (sem filtro).
-    // Um grupo sem "Todos" (ex.: o ano das estatísticas) mantém a escolha
+    // Um grupo sem "Todos" mantém a escolha
     choose(event) {
       const radio = event.target;
       const group = radio.name;

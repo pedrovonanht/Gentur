@@ -26,7 +26,6 @@
         $averageText = number_format($averagePerMonth, 1, ',', '.');
     }
 
-    // O primeiro card mostra todas as viagens; os outros, um status cada
     $cards = [
         ['key' => 'all', 'label' => 'Todas', 'total' => $totals['all'], 'note' => "Média de {$averageText} por mês", 'colorClass' => null],
     ];
@@ -60,7 +59,7 @@
     <div class="px-4 pt-6 pb-8 lg:px-[25px] lg:pt-[31px] lg:pb-10">
         <h1 class="mb-[15px] text-base leading-6 font-medium text-ink">Viagens em {{ $year }}</h1>
 
-        {{-- Escolher um card filtra o gráfico pelo status dele (o statisticsChart cuida disso) --}}
+        {{-- Escolher um card filtra o gráfico pelo status dele --}}
         <div x-data="statisticsChart({ months: @js($months), monthNames: @js($monthNames), statuses: @js($statuses) })">
             <div class="grid grid-cols-2 gap-[15px] md:grid-cols-4 xl:grid-cols-5">
                 @foreach ($cards as $card)
@@ -120,7 +119,6 @@
             </section>
         </div>
 
-        {{-- Desktop e tablet: uma linha por mês e uma coluna por status --}}
         <section aria-label="Status por mês" class="mt-[31px] hidden md:block">
             <table class="w-full text-left text-base leading-6">
                 <caption class="sr-only">Viagens por mês e status em {{ $year }}</caption>
@@ -149,7 +147,6 @@
             </table>
         </section>
 
-        {{-- Celular: uma linha por mês, com o total em destaque e o detalhe por status --}}
         <section aria-label="Status por mês" class="mt-6 overflow-hidden rounded-[5px] bg-white shadow-[0_0_9px_rgba(0,0,0,0.1)] md:hidden">
             <ul>
                 @foreach ($months as $month)
