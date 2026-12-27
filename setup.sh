@@ -76,7 +76,7 @@ step "Subindo o Postgres e esperando ficar saudável"
 if [ "$MINIMAL" -eq 0 ]; then
   step "Criando as tabelas no Postgres"
   in_app php artisan migrate --force
-  step "Criando o usuário administrador inicial"
+  step "Criando o administrador inicial e os dados de exemplo"
   in_app php artisan db:seed --force
 fi
 
