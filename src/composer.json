@@ -70,7 +70,8 @@
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
-        "stan": "phpstan analyse --memory-limit=1G"
+        "stan": "phpstan analyse --memory-limit=1G",
+        "audit:critical": "composer audit --locked --abandoned=report --ignore-severity=low --ignore-severity=medium --ignore-severity=high"
     },
     "extra": {
         "laravel": {

@@ -11,7 +11,8 @@
         "commit": "cz",
         "lint:check": "eslint .",
         "lint:fix": "eslint . --fix",
-        "test:js": "vitest run"
+        "test:js": "vitest run",
+        "audit:critical": "npm audit --audit-level=critical"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.3.0",
