@@ -1,11 +1,23 @@
+@use('App\Enums\TripStatus')
+
 @php
-    // Os status na ordem dos cards. As classes de cor ficam escritas por extenso para o Tailwind encontrá-las
-    $statuses = [
-        ['key' => 'scheduled', 'label' => 'Agendadas', 'singular' => 'agendada', 'plural' => 'agendadas', 'colorClass' => 'bg-status-scheduled'],
-        ['key' => 'in_progress', 'label' => 'Em andamento', 'singular' => 'em andamento', 'plural' => 'em andamento', 'colorClass' => 'bg-status-in-progress'],
-        ['key' => 'completed', 'label' => 'Concluídas', 'singular' => 'concluída', 'plural' => 'concluídas', 'colorClass' => 'bg-status-completed'],
-        ['key' => 'cancelled', 'label' => 'Canceladas', 'singular' => 'cancelada', 'plural' => 'canceladas', 'colorClass' => 'bg-status-cancelled'],
+    // Escritas por extenso para o Tailwind encontrar as classes
+    $colorClasses = [
+        'scheduled' => 'bg-status-scheduled',
+        'in_progress' => 'bg-status-in-progress',
+        'completed' => 'bg-status-completed',
+        'cancelled' => 'bg-status-cancelled',
     ];
+
+    $statuses = [];
+
+    foreach (TripStatus::cases() as $status) {
+        $statuses[] = [
+            'key' => $status->value,
+            'label' => $status->pluralLabel(),
+            'colorClass' => $colorClasses[$status->value],
+        ];
+    }
 
     // A média vem com uma casa decimal: 3.0 aparece como "3" e 2.5 como "2,5"
     if (floor($averagePerMonth) === $averagePerMonth) {
@@ -144,17 +156,17 @@
                     @php
                         $tripsByStatus = [];
 
-                        foreach ($statuses as $status) {
-                            $trips = $month[$status['key']];
+                        foreach (TripStatus::cases() as $status) {
+                            $trips = $month[$status->value];
 
                             if ($trips === 0) {
                                 continue;
                             }
 
                             if ($trips === 1) {
-                                $statusName = $status['singular'];
+                                $statusName = mb_strtolower($status->label());
                             } else {
-                                $statusName = $status['plural'];
+                                $statusName = mb_strtolower($status->pluralLabel());
                             }
 
                             $tripsByStatus[] = "{$trips} {$statusName}";
