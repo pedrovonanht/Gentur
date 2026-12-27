@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property TripStatus|null $status Status escolhido à mão; null quando é automático
  * @property TripCategory $category
  * @property string|null $ticket_price
+ * @property Vehicle $vehicle
+ * @property Driver $driver
  */
 class Trip extends Model
 {
