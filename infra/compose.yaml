@@ -39,6 +39,14 @@ services:
       - ../src:/app
     ports:
       - "127.0.0.1:5173:5173"
+    healthcheck:
+      # Saudável quando o dev server responde, ou seja, o npm install acabou e o public/hot já existe.
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5173/@vite/client"]
+      interval: 3s
+      timeout: 3s
+      # O npm install da primeira vez demora: falhas nesse período não contam.
+      start_period: 5m
+      retries: 3
 
   db:
     image: postgres:17-alpine

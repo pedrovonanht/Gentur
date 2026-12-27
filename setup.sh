@@ -94,15 +94,18 @@ fi
 step "Linkando o storage (fotos de perfil)"
 in_app php artisan storage:link --force
 
-step "Subindo os serviços (nginx, php-fpm, postgres, vite)"
-"${COMPOSE[@]}" up -d
+step "Subindo os serviços e esperando o Vite (na primeira vez ele instala o node_modules)"
+# --wait bloqueia até o healthcheck do Vite passar; sem isso a primeira página dá erro 500.
+if ! "${COMPOSE[@]}" up -d --wait --wait-timeout 300; then
+  echo "O Vite não ficou pronto a tempo. Veja o log: docker compose -f infra/compose.yaml logs vite" >&2
+  exit 1
+fi
 
 cat <<EOF
 
 Pronto!
   Sistema:   http://localhost:${APP_PORT}
-  Vite:      instala o node_modules na primeira vez; acompanhe com
-             docker compose -f infra/compose.yaml logs -f vite
+  Vite:      http://localhost:5173 (hot reload)
 
 Comandos no container: ./in artisan migrate:status | ./in composer lint
 Para usar só 'in', adicione ao ~/.bashrc ou ~/.zshrc:
