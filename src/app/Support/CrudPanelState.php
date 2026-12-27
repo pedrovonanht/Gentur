@@ -13,15 +13,18 @@ use Illuminate\Support\ViewErrorBag;
  * - create: nenhum registro no painel;
  * - edit: o registro estava aberto no formulário;
  * - details: o registro estava aberto nos detalhes. O formulário de detalhes avisa isso com o campo oculto panel=details.
+ *
+ * Um registro pedido pela URL (ex.: /drivers?driver=3, o link do sino) abre o painel na edição, sem erro de validação.
  */
 class CrudPanelState
 {
     /**
      * @param  array<string, mixed>  $blankValues  os campos do formulário em branco
      * @param  array<string, mixed>|null  $editedRecord  o registro que estava aberto no painel; null se não havia nenhum
+     * @param  array<string, mixed>|null  $recordFromUrl  o registro pedido pela URL; null se a URL não pediu nenhum
      * @return array<string, mixed>
      */
-    public static function make(Request $request, string $createUrl, array $blankValues, ?array $editedRecord): array
+    public static function make(Request $request, string $createUrl, array $blankValues, ?array $editedRecord, ?array $recordFromUrl = null): array
     {
         $panelState = [
             'createUrl' => $createUrl,
@@ -33,6 +36,13 @@ class CrudPanelState
         ];
 
         if (! self::formCameBackWithErrors($request)) {
+            if ($recordFromUrl !== null) {
+                $panelState['mode'] = CrudPanelMode::Edit->value;
+                $panelState['open'] = true;
+                $panelState['item'] = $recordFromUrl;
+                $panelState['values'] = $recordFromUrl['values'];
+            }
+
             return $panelState;
         }
 

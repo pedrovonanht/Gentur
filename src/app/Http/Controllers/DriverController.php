@@ -84,12 +84,28 @@ class DriverController extends Controller
         $editedDriver = $this->driverBeingEdited($request);
         $editedRecord = $editedDriver ? DriverRecordResource::make($editedDriver)->resolve() : null;
 
+        $driverFromUrl = $this->driverOpenedByUrl($request);
+        $recordFromUrl = $driverFromUrl ? DriverRecordResource::make($driverFromUrl)->resolve() : null;
+
         return CrudPanelState::make(
             $request,
             route('drivers.store'),
             DriverRecordResource::blankValues(),
             $editedRecord,
+            $recordFromUrl,
         );
+    }
+
+    // O link do sino abre o motorista pela URL: /drivers?driver={id}
+    private function driverOpenedByUrl(Request $request): ?Driver
+    {
+        $driverId = $request->query('driver');
+
+        if (! is_numeric($driverId)) {
+            return null;
+        }
+
+        return Driver::find($driverId);
     }
 
     // Os formulários de edição e de detalhes levam o id do motorista no campo oculto "driver_id" (ver o painel na view)
