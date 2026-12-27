@@ -21,7 +21,7 @@ class TripStatisticsService
     {
         $trips = $this->tripsLeavingIn($year);
 
-        $totals = $this->emptyCounts();
+        $totals = ['all' => 0, ...$this->emptyStatusCounts()];
         $months = $this->emptyMonths();
 
         foreach ($trips as $trip) {
@@ -51,7 +51,7 @@ class TripStatisticsService
      */
     public function availableYears(int $chosenYear): array
     {
-        $currentYear = $this->today()->year;
+        $currentYear = $this->localNow()->year;
 
         $firstTrip = Trip::query()->orderBy('departure_at')->first(['id', 'departure_at']);
         $lastTrip = Trip::query()->orderByDesc('departure_at')->first(['id', 'departure_at']);
@@ -78,7 +78,7 @@ class TripStatisticsService
      */
     private function tripsLeavingIn(int $year): Collection
     {
-        $startOfYear = $this->today()->setDate($year, 1, 1)->startOfDay();
+        $startOfYear = $this->localNow()->setDate($year, 1, 1)->startOfDay();
         $startOfNextYear = $startOfYear->addYear();
 
         return Trip::query()
@@ -88,13 +88,13 @@ class TripStatisticsService
     }
 
     /**
-     * Uma contagem zerada para 'all' e para cada status, na ordem em que a tela mostra os cards.
+     * Uma contagem zerada para cada status, na ordem em que a tela mostra os cards.
      *
      * @return array<string, int>
      */
-    private function emptyCounts(): array
+    private function emptyStatusCounts(): array
     {
-        $counts = ['all' => 0];
+        $counts = [];
 
         foreach (TripStatus::cases() as $status) {
             $counts[$status->value] = 0;
@@ -113,10 +113,7 @@ class TripStatisticsService
         $months = [];
 
         foreach (Month::cases() as $month) {
-            $counts = $this->emptyCounts();
-            unset($counts['all']);
-
-            $months[$month->value] = ['month' => $month->value, ...$counts, 'total' => 0];
+            $months[$month->value] = ['month' => $month->value, ...$this->emptyStatusCounts(), 'total' => 0];
         }
 
         return $months;
@@ -149,20 +146,15 @@ class TripStatisticsService
      */
     private function averagePerMonth(int $trips, int $year): float
     {
-        $today = $this->today();
+        $now = $this->localNow();
 
-        $monthsCounted = $year === $today->year ? $today->month : self::MONTHS_IN_A_YEAR;
+        $monthsCounted = $year === $now->year ? $now->month : self::MONTHS_IN_A_YEAR;
 
         return round($trips / $monthsCounted, 1);
     }
 
-    private function today(): CarbonImmutable
+    private function localNow(): CarbonImmutable
     {
-        return CarbonImmutable::now($this->timezone());
-    }
-
-    private function timezone(): string
-    {
-        return config()->string('app.local_timezone');
+        return CarbonImmutable::now(config()->string('app.local_timezone'));
     }
 }
