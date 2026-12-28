@@ -1,9 +1,8 @@
-// Escolha de foto com prévia: mostra no círculo a imagem escolhida antes de enviar o formulário.
-// Fica dentro do x-data da página (crudPage) e volta ao estado inicial quando o painel fecha, muda de modo ou de registro,
-// porque o arquivo escolhido não deve "vazar" de um motorista para outro.
+// Prévia da foto escolhida, dentro do x-data da página (crudPage).
+// Limpa quando o painel fecha ou muda de modo ou de registro, para a foto não "vazar" de um motorista para outro.
 export default function photoPicker() {
   return {
-    previewUrl: null, // endereço temporário da imagem escolhida; null = nada escolhido
+    previewUrl: null,
 
     init() {
       this.$watch("panelOpen", () => this.clear());
@@ -25,7 +24,6 @@ export default function photoPicker() {
       }
     },
 
-    // Descarta a escolha: some a prévia e o campo de arquivo volta a ficar vazio
     clear() {
       this.releasePreview();
       this.$refs.photoInput.value = "";

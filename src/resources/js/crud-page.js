@@ -1,4 +1,4 @@
-// Copia os valores do formulário. Listas (ex.: comodidades marcadas) são copiadas à parte:
+// Listas (ex.: comodidades marcadas) são copiadas à parte:
 // sem isso, marcar uma caixa alteraria o modelo em branco e o registro da linha.
 function copyFormValues(values) {
   const copy = {};
@@ -11,10 +11,8 @@ function copyFormValues(values) {
 }
 
 // Estado das telas de cadastro com painel lateral (usuários, veículos e motoristas).
-// O servidor entrega o estado inicial (ver CrudPanelState): createUrl, os campos em branco (blank) e,
-// quando o formulário volta com erro de validação, o painel já aberto (open, mode, item, values).
-// O mode é a única fonte da verdade sobre o que o painel mostra: "create" (cadastro), "edit" (formulário
-// preenchido) ou "details" (só leitura; usado pelos motoristas). Esta função nunca o deduz de outro dado.
+// O servidor entrega o estado inicial (ver CrudPanelState); se o formulário voltou com erro de validação, o painel já vem aberto.
+// O mode ("create", "edit" ou "details") é a única fonte da verdade sobre o que o painel mostra.
 export default function crudPage({
   createUrl,
   blank,
@@ -26,9 +24,9 @@ export default function crudPage({
   return {
     panelOpen: open,
     mode,
-    item, // o registro aberto no painel (null no cadastro); o formato vem do RecordResource da tela
+    item,
     form: copyFormValues({ ...blank, ...values }),
-    deleting: null, // registro que aguarda a confirmação da exclusão
+    deleting: null,
 
     get formAction() {
       return this.mode === "edit" ? this.item.updateUrl : createUrl;
@@ -41,7 +39,6 @@ export default function crudPage({
       this.panelOpen = true;
     },
 
-    // sectionId (opcional): o id da seção do formulário que deve ficar à vista, como no lápis dos detalhes
     openEdit(record, sectionId = null) {
       this.mode = "edit";
       this.item = record;

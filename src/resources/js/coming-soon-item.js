@@ -1,15 +1,13 @@
-// A transição de saída do fundo escurecido (x-transition) dura 150ms; esta folga garante que ela termine
-// (o mesmo valor e o mesmo motivo de filter-menu.js)
-const LEAVE_TRANSITION_MS = 200;
+import { LEAVE_TRANSITION_MS } from "./transition";
 
-// Item do menu lateral cuja tela ainda não existe: clicar abre um popup que explica o porquê.
-// Os $refs são "trigger" (o item do menu) e "dismissButton" (o botão "Entendi" do popup).
+// Item do menu lateral sem tela: clicar abre um popup explicando o porquê.
+// $refs: "trigger" (o item) e "dismissButton" (o "Entendi").
 export default function comingSoonItem() {
   let lowerTimer = null;
 
   return {
     open: false,
-    raised: false, // o item fica acima dos outros do menu; dura um pouco mais que "open" (ver close)
+    raised: false,
 
     toggle() {
       if (this.open) {
@@ -19,7 +17,6 @@ export default function comingSoonItem() {
       }
     },
 
-    // O foco vai para o "Entendi" depois que o popup aparece, para o teclado e o leitor de tela caírem nele
     openPopup() {
       clearTimeout(lowerTimer);
       this.raised = true;
@@ -30,8 +27,7 @@ export default function comingSoonItem() {
       });
     },
 
-    // O item só desce (raised = false) quando o fundo termina de sumir: se descesse junto,
-    // o fundo ainda visível passaria por cima dos outros itens do menu e piscaria
+    // O item só desce quando o fundo termina de sumir; antes disso o fundo piscaria por cima dos outros itens
     close() {
       this.open = false;
       this.$refs.trigger.focus();

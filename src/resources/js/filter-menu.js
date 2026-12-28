@@ -1,16 +1,14 @@
-// A transição de saída do fundo escurecido (x-transition) dura 150ms; esta folga garante que ela termine
-const LEAVE_TRANSITION_MS = 200;
+import { LEAVE_TRANSITION_MS } from "./transition";
 
-// Painel de filtros: abre sobre um fundo escurecido e só filtra quando o usuário clica em "Aplicar".
-// O formulário (x-ref="form") é GET: as escolhas viram parâmetros da URL.
+// Painel de filtros: só filtra quando o usuário clica em "Aplicar", enviando o formulário (x-ref="form") por GET.
 // initialChoices: a opção escolhida em cada grupo, vinda da URL (parâmetro => valor; "" = Todos).
 export default function filterMenu(initialChoices = {}) {
   let lowerTimer = null;
 
   return {
     open: false,
-    raised: false, // o menu fica acima do resto da página; dura um pouco mais que "open" (ver close)
-    chosen: { ...initialChoices }, // o que está marcado agora em cada grupo
+    raised: false,
+    chosen: { ...initialChoices },
 
     toggle() {
       if (this.open) {
@@ -26,9 +24,8 @@ export default function filterMenu(initialChoices = {}) {
       this.open = true;
     },
 
-    // Fechar sem aplicar descarta as escolhas feitas e volta ao que está na URL.
-    // O menu só desce (raised = false) quando o fundo termina de sumir: se descesse junto,
-    // o fundo ainda visível ficaria atrás da busca e dos cartões, que "acenderiam" de uma vez
+    // O menu só desce quando o fundo termina de sumir; antes disso o fundo
+    // ficaria atrás da busca e dos cartões, que "acenderiam" de uma vez
     close() {
       this.open = false;
       this.$refs.form.reset();
@@ -39,7 +36,7 @@ export default function filterMenu(initialChoices = {}) {
       }, LEAVE_TRANSITION_MS);
     },
 
-    // Um radio não desmarca sozinho: clicar de novo na opção já escolhida marca "Todos" (sem filtro).
+    // Um radio não desmarca sozinho: clicar de novo na opção já escolhida marca "Todos".
     // Um grupo sem "Todos" mantém a escolha
     choose(event) {
       const radio = event.target;
@@ -63,8 +60,7 @@ export default function filterMenu(initialChoices = {}) {
       this.chosen[group] = radio.value;
     },
 
-    // "Todos" tem valor vazio, e um campo de data em branco também. Tirá-los dos dados enviados evita "?type=" solto na URL.
-    // O navegador dispara "formdata" ao montar o que vai ser enviado, e ali ainda dá para mexer
+    // "Todos" e datas em branco têm valor vazio; tirá-los dos dados enviados evita "?type=" solto na URL
     removeEmptyChoices(event) {
       const radios = this.$refs.form.querySelectorAll("input[type=radio]");
 

@@ -1,28 +1,23 @@
 import axios from "axios";
+import { LEAVE_TRANSITION_MS } from "./transition";
 
-// O sino das telas admin. Abrir o painel avisa o servidor (PATCH, resposta 204) que o usuário viu os avisos;
-// o servidor guarda isso por usuário. O número vermelho do sino some na hora, mas os avisos novos seguem
-// destacados na lista até a página recarregar, para a pessoa ver quais eram.
-// markAsReadUrl: a rota que marca os avisos como vistos. newCount: quantos avisos o usuário ainda não viu.
 const MAX_COUNT_SHOWN = 9;
 
-// A transição de saída do fundo escurecido (x-transition) dura 150ms; esta folga garante que ela termine
-// (o mesmo valor e o mesmo motivo de filter-menu.js)
-const LEAVE_TRANSITION_MS = 200;
-
+// O sino das telas admin. Abrir o painel marca os avisos como vistos no servidor e zera o número do sino;
+// na lista, os avisos novos seguem destacados até a página recarregar.
+// markAsReadUrl: a rota que marca os avisos como vistos. newCount: quantos avisos o usuário ainda não viu.
 export default function notificationBell(markAsReadUrl, newCount) {
   let lowerTimer = null;
 
   return {
     open: false,
-    raised: false, // o sino fica acima do resto da página; dura um pouco mais que "open" (ver close)
-    unseenCount: newCount, // o número no sino
+    raised: false,
+    unseenCount: newCount,
 
     get hasUnseen() {
       return this.unseenCount > 0;
     },
 
-    // Acima de 9 o número não cabe no círculo: mostra "9+"
     get badgeText() {
       if (this.unseenCount > MAX_COUNT_SHOWN) {
         return `${MAX_COUNT_SHOWN}+`;
@@ -46,8 +41,7 @@ export default function notificationBell(markAsReadUrl, newCount) {
       }
     },
 
-    // O sino só desce (raised = false) quando o fundo termina de sumir: se descesse junto,
-    // o fundo ainda visível passaria por cima do sino e piscaria
+    // O sino só desce quando o fundo termina de sumir; antes disso o fundo piscaria por cima dele
     close() {
       this.open = false;
 
