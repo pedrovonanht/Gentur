@@ -13,9 +13,7 @@ O desafio pede um monolito e um só endpoint JSON. Por isso as telas seguem o pa
 
 ### Camada de Services
 
-As pastas são as padrão do Laravel, mais `app/Services`, para as regras de negócio não incharem os controllers.
-
-- **Custo:** nos cadastros simples, o service às vezes só repassa a chamada ao model.
+As pastas são as padrão do Laravel, mais `app/Services`, que concentra as regras de negócio. Os controllers ficam curtos: recebem a requisição, chamam o service e escolhem a resposta. Cada regra tem um lugar certo para ser lida e alterada, e pode ser reaproveitada: a tela de viagens e a API, por exemplo, usam a mesma listagem de `TripService`.
 
 ### Docker próprio, e não o Laravel Sail
 
