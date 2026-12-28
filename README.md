@@ -16,6 +16,8 @@ cd Gentur
 
 Abra **http://localhost:8080** e entre com `admin@gentur.test` / `senha-provisoria`. O sistema pede uma nova senha no primeiro acesso e já vem com dados de exemplo.
 
+No Windows, rode tudo dentro do terminal do WSL 2, com o projeto clonado numa pasta do Linux (como `~/`), e não em `/mnt/c`: o Docker lê o disco do Windows muito devagar e a instalação trava. O `./setup.sh` avisa e para se detectar isso.
+
 Para usar outra porta: `APP_PORT=8081 ./setup.sh`. Para parar: `docker compose -f infra/compose.yaml down`.
 
 ## Funcionalidades
