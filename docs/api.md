@@ -63,6 +63,6 @@ Em `links` e `meta`, o exemplo mostra só os campos principais.
 
 ## Privacidade
 
-O JSON é montado campo a campo em `src/app/Http/Resources/Trips/TripResource.php`. Do motorista saem só `id` e `name`, nunca CPF, e-mail, telefone ou CNH. O motivo de a rota ser pública está em [decisoes.md](decisoes.md#api-pública-sem-dados-sensíveis).
+O JSON é montado campo a campo em `src/app/Http/Resources/Trips/TripResource.php`. Do motorista saem só `id` e `name`, nunca CPF, e-mail, telefone ou CNH. O motivo de a rota ser pública está em [decisoes-tecnicas.md](decisoes-tecnicas.md#api-pública-sem-dados-sensíveis).
 
 A tela de viagens e a API usam o mesmo `TripFiltersRequest` e o mesmo `TripService::list()`, então os filtros funcionam igual nas duas.

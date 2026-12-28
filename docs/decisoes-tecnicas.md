@@ -1,6 +1,14 @@
-# Decisões
+# Decisões Técnicas
 
 As escolhas que mais moldaram o projeto, com o motivo e o que foi descartado.
+
+## Planejamento
+
+### Engenharia antes do código
+
+Antes de programar, modelei o banco em duas etapas: um diagrama ER conceitual, para pensar nas entidades e nas funcionalidades, e depois o modelo lógico, com tipos e relações. Cada etapa do trabalho virou uma issue, com contexto e tarefas. Mesmo sabendo que o modelo ainda mudaria, planejar ajudou a entender os requisitos, a pensar em ideias extras e a começar cada funcionalidade com um escopo claro.
+
+O resultado está em [banco-de-dados.md](banco-de-dados.md).
 
 ## Arquitetura
 
@@ -13,11 +21,17 @@ O desafio pede um monolito e um só endpoint JSON. Por isso as telas seguem o pa
 
 ### Camada de Services
 
-As pastas são as padrão do Laravel, mais `app/Services`, que concentra as regras de negócio. Os controllers ficam curtos: recebem a requisição, chamam o service e escolhem a resposta. Cada regra tem um lugar certo para ser lida e alterada, e pode ser reaproveitada: a tela de viagens e a API, por exemplo, usam a mesma listagem de `TripService`.
+As pastas são as padrão do Laravel, mais `app/Services`, que concentra as regras de negócio. Os controllers ficam curtos: recebem a requisição, chamam o service e escolhem a resposta. Cada regra tem um lugar certo para ser lida e alterada, e pode ser reaproveitada, por exemplo: a tela de viagens e a API usam a mesma listagem de `TripService`.
+
+### Padronização do ambiente com containers
+
+Desde o início do projeto quis padronizar o ambiente de desenvolvimento com containers, para facilitar o compartilhamento dele com os avaliadores. O objetivo é com um comando subir todo o setup e a infra necessária (incluindo o seed dos dados) e deixar o projeto pronto e fácil de testar.
 
 ### Docker próprio, e não o Laravel Sail
 
-Com um Compose próprio, basta ter Docker para rodar o projeto, e cada serviço fica explícito em `infra/`.
+Decidi por um Compose próprio, bastando ter Docker para rodar o projeto, com a vantagem de que cada serviço fica explícito em `infra/`.
+
+- **Descartado:** usar o pacote Laravel Sail, que daria menos transparência sobre o ambiente de desenvolvimento escolhido.
 
 ## Viagens
 
@@ -72,7 +86,19 @@ Os avisos são calculados na hora, a partir dos motoristas e das viagens. O banc
 | "Tipo de ônibus" no cadastro | "Tipo de veículo" | A lista já usa esse nome, e há vans e micro-ônibus |
 | Clientes, Contratos e Pacotes no menu | Aviso "Em breve" | Não têm requisito no desafio |
 
-## Qualidade
+## Qualidade e desenvolvimento com IA
+
+### Quality gate antes das funcionalidades
+
+Montei um quality gate antes de desenvolver as telas: estilo, análise estática e testes, conferidos pelo GitHub Actions em cada pull request. Depois, somei a auditoria de dependências. O código passa pelo mesmo filtro, seja escrito por mim ou por uma IA, e os problemas aparecem antes da revisão.
+
+### Guardrails para a IA
+
+Para usar o Claude Code sem perder o controle do código, defini limites claros no [CLAUDE.md](../CLAUDE.md) e nas skills. A IA deve perguntar em vez de presumir, não pode alterar testes existentes para fazê-los passar e precisa corrigir a causa de um aviso, em vez de silenciá-lo. O resultado é um código mais previsível, padronizado e fácil de revisar.
+
+### Desenvolvimento em etapas, com refatoração fixa
+
+Cada etapa tem um só foco: testes, backend, tela e refatoração. Isso mantém as revisões pequenas e o código legível, porque teste passando não garante código fácil de ler. O fluxo completo está em [desenvolvimento.md](desenvolvimento.md#fluxo-de-desenvolvimento-com-ia).
 
 ### Testes no Postgres, em banco separado
 

@@ -9,7 +9,7 @@ O [README principal](../README.md) mostra o que o sistema faz e como rodar. Esta
 | [banco-de-dados.md](banco-de-dados.md) | Quais são as tabelas, as relações e as restrições? |
 | [api.md](api.md) | Como usar `GET /api/v1/trips`? |
 | [desenvolvimento.md](desenvolvimento.md) | Como preparar o ambiente, testar e passar no CI? |
-| [decisoes.md](decisoes.md) | Por que foi feito assim, e o que foi descartado? |
+| [decisoes-tecnicas.md](decisoes-tecnicas.md) | Por que foi feito assim, e o que foi descartado? |
 
 ## Resumo para dar contexto a uma LLM
 

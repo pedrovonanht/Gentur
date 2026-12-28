@@ -33,7 +33,7 @@ O PHP roda só no container, pelo atalho `./in`. Os comandos de JavaScript e o `
 - **Pest** (`src/tests/Feature/`): testes de integração que passam por rota, validação, regra e banco. Usam um Postgres real, no banco separado `gentur_test`, e nunca tocam nos dados de desenvolvimento.
 - **Vitest** (`src/tests/js/unit/`): lógica dos componentes Alpine.
 
-## CI
+## CI: o quality gate
 
 Três workflows do GitHub Actions rodam em cada pull request e em cada push na `main`, com os mesmos comandos da tabela acima.
 
@@ -47,15 +47,19 @@ Três workflows do GitHub Actions rodam em cada pull request e em cada push na `
 
 Seguem o [Conventional Commits](https://www.conventionalcommits.org/pt-br/), com a descrição em inglês: `feat(trips): add the trips list page`. Um hook (husky e commitlint) recusa mensagens fora do padrão.
 
-## Fluxo com o Claude Code
+## Fluxo de desenvolvimento com IA
 
-O trabalho foi dividido em etapas, cada uma com uma skill em [`.claude/skills/`](../.claude/skills/):
+As funcionalidades são feitas em ciclos de TDD com o Claude Code. O plano é revisado antes de o código ser escrito, e cada etapa tem uma skill em [`.claude/skills/`](../.claude/skills/):
 
-| Etapa | O que faz |
-| --- | --- |
-| `tdd-red` | Escreve os testes, que falham |
-| `tdd-green` | Implementa o backend até os testes passarem |
-| `tdd-front` | Cria a tela a partir do Figma |
-| `tdd-refactor` | Melhora a leitura do código, sem mudar o comportamento |
+| Etapa | O que a IA faz | Foco da revisão |
+| --- | --- | --- |
+| 1. `tdd-red` | Escreve os testes, que falham | As regras de negócio |
+| 2. `tdd-green` | Implementa o backend até os testes passarem, sem mexer na tela | A lógica |
+| 3. `tdd-front` | Cria a tela a partir do Figma, sem mexer no backend | A fidelidade ao design |
+| 4. `tdd-refactor` | Melhora o código, sem mudar o comportamento | A legibilidade |
 
-As regras que valem para todas estão no [CLAUDE.md](../CLAUDE.md).
+**Por que em etapas:** a primeira tentativa, de gerar uma funcionalidade inteira de uma vez, deu um código sem padrão e difícil de revisar. Com tarefas menores, a qualidade subiu, e cada revisão passou a ter um só assunto.
+
+**Por que a refatoração é fixa:** a tela de veículos passava nos testes e seguia o design, mas o código estava confuso. A refatoração transformou os elementos repetidos em componentes e virou parte do fluxo.
+
+As regras que valem para todas as etapas estão no [CLAUDE.md](../CLAUDE.md).
