@@ -1,5 +1,6 @@
 import "./bootstrap";
 import Alpine from "alpinejs";
+import comingSoonItem from "./coming-soon-item";
 import crudPage from "./crud-page";
 import filterMenu from "./filter-menu";
 import formatters from "./formatters";
@@ -9,6 +10,7 @@ import statisticsChart from "./statistics-chart";
 import swipeRow from "./swipe-row";
 
 window.Alpine = Alpine;
+Alpine.data("comingSoonItem", comingSoonItem);
 Alpine.data("crudPage", crudPage);
 Alpine.data("filterMenu", filterMenu);
 Alpine.data("notificationBell", notificationBell);

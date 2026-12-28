@@ -1,25 +1,22 @@
-// Linha de lista que desliza para a esquerda e mostra botões de ação (usada no celular).
-// Funciona com dedo, caneta e mouse (pointer events). A linha usa "touch-pan-y" no CSS:
-// o navegador cuida só da rolagem vertical e o gesto horizontal chega aqui.
+// Linha de lista que desliza para a esquerda e mostra botões de ação (celular), com dedo, caneta ou mouse.
+// A linha usa "touch-pan-y" no CSS: o navegador cuida só da rolagem vertical e o gesto horizontal chega aqui.
 const ACTIONS_WIDTH = 128; // dois botões de 64px
-const OPEN_THRESHOLD = 40; // quanto precisa deslizar para a linha abrir
-const TAP_TOLERANCE = 5; // movimento menor que isso ainda conta como toque
+const OPEN_THRESHOLD = 40;
+const TAP_TOLERANCE = 5;
 
 export default function swipeRow({ record }) {
   return {
-    record, // dados da linha, entregues aos botões de editar e deletar
-    revealed: false, // botões de ação à mostra
-    dragOffset: null, // posição da linha durante o arraste; null = sem arraste
+    record,
+    revealed: false,
+    dragOffset: null, // null = sem arraste
     startX: 0,
     startOffset: 0,
     moved: false,
 
-    // Onde a linha fica parada: aberta (botões à mostra) ou fechada
     get restingOffset() {
       return this.revealed ? -ACTIONS_WIDTH : 0;
     },
 
-    // Posição da linha: acompanha o dedo no arraste; parada, fica no repouso
     get offset() {
       if (this.dragOffset !== null) {
         return this.dragOffset;

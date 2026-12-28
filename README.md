@@ -2,8 +2,6 @@
 
 Sistema web administrativo para gerenciar **viagens de turismo**, com veículos, motoristas, usuários administradores e uma API REST de viagens. Desenvolvido como teste prático, para um processo seletivo.
 
-<!-- print da tela de viagens aqui -->
-
 <img width="1000" height="494" alt="demo" src="https://github.com/user-attachments/assets/34138517-8ddb-4e43-9ce5-d67fe56a86ea" />
 
 ## Como executar
@@ -17,8 +15,6 @@ cd Gentur
 ```
 
 Abra **http://localhost:8080** e entre com `admin@gentur.test` / `senha-provisoria`. O sistema pede uma nova senha no primeiro acesso.
-
-> Na primeira vez, o Vite ainda instala dependências depois que o script termina. Se a página der erro, aguarde um pouco e recarregue.
 
 Para usar outra porta: `APP_PORT=8081 ./setup.sh`. Para parar: `docker compose -f infra/compose.yaml down`.
 

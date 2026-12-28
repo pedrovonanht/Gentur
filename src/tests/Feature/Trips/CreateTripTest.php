@@ -166,3 +166,20 @@ describe('refusing invalid data', function () {
         'negative' => '-5,00',
     ]);
 });
+
+describe('ticket price in the Brazilian format', function () {
+    it('reads the dot as the thousands separator, with or without cents', function (string $typedPrice, float $savedPrice) {
+        signIn();
+
+        post('/trips', tripFormData(bus(), licensedDriver(), ['ticket_price' => $typedPrice]))
+            ->assertSessionDoesntHaveErrors();
+
+        assertDatabaseHas('trips', ['name' => 'ChocoFest', 'ticket_price' => $savedPrice]);
+    })->with([
+        'thousands only' => ['1.500', 1500.00],
+        'thousands with cents' => ['1.500,50', 1500.50],
+        'millions' => ['1.234.567', 1234567.00],
+        'with the currency symbol' => ['R$ 1.500', 1500.00],
+        'no separator' => ['1500', 1500.00],
+    ]);
+});

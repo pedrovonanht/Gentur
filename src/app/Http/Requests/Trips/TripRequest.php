@@ -24,7 +24,7 @@ class TripRequest extends FormRequest
 
     /**
      * O valor da passagem vem no formato brasileiro (1.234,56) e precisa virar número (1234.56).
-     * Sem vírgula, o texto fica como foi digitado e a validação decide se é um número.
+     * O ponto é sempre o separador de milhares, com ou sem centavos: 1.500 vale 1500.
      */
     protected function prepareForValidation(): void
     {
@@ -167,10 +167,6 @@ class TripRequest extends FormRequest
     private function brazilianAmountToNumber(string $amount): string
     {
         $amountWithoutSpaces = Str::of($amount)->replace(['R$', ' '], '');
-
-        if (! $amountWithoutSpaces->contains(',')) {
-            return $amountWithoutSpaces->toString();
-        }
 
         // O ponto separa os milhares e a vírgula separa os centavos
         return $amountWithoutSpaces->replace('.', '')->replace(',', '.')->toString();
