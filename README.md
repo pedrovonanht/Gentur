@@ -62,7 +62,7 @@ Os controllers são curtos, as regras de negócio ficam nos Services e a valida�
 
 [![Diagrama ER resumido: veículo, viagem, motorista, usuário e aviso lido](docs/er-resumido.png)](docs/banco-de-dados.md)
 
-O diagrama mostra os campos principais. O modelo completo está em [docs/banco-de-dados.md](docs/banco-de-dados.md).
+O diagrama mostra os campos principais. O modelo lógico completo está em [docs/banco-de-dados.md](docs/banco-de-dados.md).
 
 ## Testes e qualidade
 

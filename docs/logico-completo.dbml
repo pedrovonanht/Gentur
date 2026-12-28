@@ -1,4 +1,4 @@
-// Gentur: modelo completo do banco (PostgreSQL)
+// Gentur: modelo lógico completo do banco (PostgreSQL)
 // Fonte: src/database/migrations. As tabelas internas do Laravel (sessions, cache, jobs etc.) ficaram de fora.
 
 Project Gentur {
