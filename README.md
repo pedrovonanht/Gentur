@@ -14,7 +14,7 @@ cd Gentur
 ./setup.sh
 ```
 
-Abra **http://localhost:8080** e entre com `admin@gentur.test` / `senha-provisoria`. O sistema pede uma nova senha no primeiro acesso.
+Abra **http://localhost:8080** e entre com `admin@gentur.test` / `senha-provisoria`. O sistema pede uma nova senha no primeiro acesso e já vem com dados de exemplo.
 
 Para usar outra porta: `APP_PORT=8081 ./setup.sh`. Para parar: `docker compose -f infra/compose.yaml down`.
 
@@ -48,24 +48,21 @@ Para usar outra porta: `APP_PORT=8081 ./setup.sh`. Para parar: `docker compose -
 curl "http://localhost:8080/api/v1/trips?status=completed&search=Gramado"
 ```
 
-`GET /api/v1/trips` devolve 15 viagens por página (`page`). Filtros opcionais: `search`, `status`, `vehicle_type`, `departure_from` e `departure_until`.
+`GET /api/v1/trips` lista as viagens em JSON, com filtros e paginação. É pública por escolha e não expõe dados pessoais do motorista. Parâmetros e exemplo de resposta: [docs/api.md](docs/api.md).
 
-A rota é pública por escolha e não expõe dados pessoais como CPF, e-mail ou CNH: do motorista, saem só `id` e `name`.
-
-## Arquitetura e decisões
+## Arquitetura
 
 ```text
 rota → middleware → FormRequest → Controller → Service → Model → Blade ou JSON
 ```
 
-- **Controllers magros:** as regras de negócio ficam nos Services, e a validação, nos FormRequests.
-- **Integridade no banco:** a chave estrangeira impede excluir veículo ou motorista com viagens.
-- **Datas em UTC** no banco, exibidas no horário de São Paulo.
-- **Senhas** salvas com hash bcrypt.
+Os controllers são curtos, as regras de negócio ficam nos Services e a validação, nos FormRequests. As senhas são salvas com hash bcrypt.
 
-![Diagrama ER resumido](docs/er-resumido.png)
+### Banco de dados
 
-A pasta [docs/](docs/README.md) traz os detalhes: arquitetura, regras de negócio, banco de dados, API, desenvolvimento e decisões. Ela também serve de contexto para uma LLM que vá ler o projeto.
+[![Diagrama ER resumido: veículo, viagem, motorista, usuário e aviso lido](docs/er-resumido.png)](docs/banco-de-dados.md)
+
+O diagrama mostra os campos principais. O modelo completo está em [docs/banco-de-dados.md](docs/banco-de-dados.md).
 
 ## Testes e qualidade
 
@@ -74,6 +71,19 @@ A pasta [docs/](docs/README.md) traz os detalhes: arquitetura, regras de negóci
 ./test        # PHP e JavaScript, precisa do Node 24
 ```
 
-O GitHub Actions roda testes, análise estática, padrão de código e auditoria de dependências.
+Em cada pull request, um quality gate no GitHub Actions confere testes, análise estática, estilo e vulnerabilidades nas dependências.
 
-O projeto foi feito em ciclos de TDD com apoio do Claude Code. As regras de trabalho estão no [CLAUDE.md](CLAUDE.md) e em [.claude/skills/](.claude/skills/).
+O projeto foi feito em ciclos de TDD com apoio do Claude Code, com [etapas e limites definidos](docs/desenvolvimento.md#fluxo-de-desenvolvimento-com-ia) para a IA.
+
+## Documentação
+
+| Documento | O que explica |
+| --- | --- |
+| [Decisões técnicas](docs/decisoes-tecnicas.md) | As escolhas do projeto, os motivos e o que foi descartado |
+| [Arquitetura](docs/arquitetura.md) | O caminho de uma requisição e onde fica cada código |
+| [Regras de negócio](docs/regras-de-negocio.md) | O que o sistema permite, recusa e calcula |
+| [Banco de dados](docs/banco-de-dados.md) | Tabelas, relações e restrições |
+| [API](docs/api.md) | Parâmetros, resposta e privacidade |
+| [Desenvolvimento](docs/desenvolvimento.md) | Comandos, testes, CI e fluxo com IA |
+
+Para usar uma LLM no projeto, comece pelo [índice da documentação](docs/README.md), que traz um resumo de contexto.
