@@ -1,9 +1,6 @@
-// Formatação de CPF, telefone, CEP e data para a tela. Disponível nas views como $format (ver app.js).
-// O banco guarda CPF, telefone e CEP só com números; aqui eles ganham a pontuação.
-//
-// As funções aceitam valor incompleto e não deixam pontuação sobrando no fim (048. vira 048),
-// por isso servem de máscara enquanto a pessoa digita: apagar um caractere nunca "trava" no separador.
-// Formatar um valor que já está formatado devolve o mesmo valor.
+// Formatação de CPF, telefone, CEP e data para a tela, disponível nas views como $format (ver app.js).
+// Aceitam valor incompleto e não deixam pontuação sobrando no fim (048. vira 048), por isso servem de máscara
+// enquanto a pessoa digita: apagar um caractere nunca "trava" no separador.
 
 function onlyDigits(value, maxLength) {
   const digits = String(value ?? "").replace(/\D/g, "");

@@ -27,7 +27,7 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
 
     // Só quem já trocou a senha: as telas do sistema entram aqui
     Route::middleware('password.changed')->group(function () {
-        Route::view('/', 'home')->name('home');
+        Route::redirect('/', '/drivers')->name('home');
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');

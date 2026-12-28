@@ -89,3 +89,18 @@ describe('schedule of the vehicle and of the driver', function () {
             ->assertSessionHasErrors(['vehicle_id' => 'Este veículo já está em outra viagem nesse horário.']);
     });
 });
+
+describe('schedule of a cancelled trip', function () {
+    it('can be cancelled even if the vehicle or the driver is on another trip at the same time', function () {
+        signIn();
+        $vehicle = bus();
+        $driver = licensedDriver();
+        tripBetween('2027-03-30 15:00', '2027-03-30 22:00', ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id]);
+        $trip = tripBetween('2027-03-30 10:00', '2027-03-30 16:00', ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id]);
+
+        put("/trips/{$trip->id}", tripFormData($vehicle, $driver, ['departure_time' => '10:00', 'arrival_time' => '16:00', 'status' => 'cancelled']))
+            ->assertSessionDoesntHaveErrors();
+
+        assertDatabaseHas('trips', ['id' => $trip->id, 'status' => 'cancelled']);
+    });
+});

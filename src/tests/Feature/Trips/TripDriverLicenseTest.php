@@ -104,3 +104,42 @@ describe('license category', function () {
         assertDatabaseCount('trips', 0);
     });
 });
+
+/*
+ * Uma viagem cancelada não vai acontecer, então a CNH do motorista não importa mais.
+ */
+describe('cancelled trip', function () {
+    it('can be cancelled even if the license expires before the trip', function () {
+        signIn();
+        $vehicle = bus();
+        $driverWithExpiredLicense = Driver::factory()->withExpiredLicense()->create(['license_category' => 'D']);
+        $trip = tripBetween('2027-03-30 15:00', '2027-03-30 22:00', ['vehicle_id' => $vehicle->id, 'driver_id' => $driverWithExpiredLicense->id]);
+
+        put("/trips/{$trip->id}", tripFormData($vehicle, $driverWithExpiredLicense, ['status' => 'cancelled']))
+            ->assertSessionDoesntHaveErrors();
+
+        assertDatabaseHas('trips', ['id' => $trip->id, 'status' => 'cancelled']);
+    });
+
+    it('can be cancelled even if the driver has no license or the wrong category', function () {
+        signIn();
+        $vehicle = bus();
+        $driverWithoutLicense = Driver::factory()->withoutLicense()->create();
+        $trip = tripBetween('2027-03-30 15:00', '2027-03-30 22:00', ['vehicle_id' => $vehicle->id, 'driver_id' => $driverWithoutLicense->id]);
+
+        put("/trips/{$trip->id}", tripFormData($vehicle, $driverWithoutLicense, ['status' => 'cancelled']))
+            ->assertSessionDoesntHaveErrors();
+
+        assertDatabaseHas('trips', ['id' => $trip->id, 'status' => 'cancelled']);
+    });
+
+    it('still checks the license when the status is not cancelled', function () {
+        signIn();
+        $vehicle = bus();
+        $driverWithExpiredLicense = Driver::factory()->withExpiredLicense()->create(['license_category' => 'D']);
+        $trip = tripBetween('2027-03-30 15:00', '2027-03-30 22:00', ['vehicle_id' => $vehicle->id, 'driver_id' => $driverWithExpiredLicense->id]);
+
+        put("/trips/{$trip->id}", tripFormData($vehicle, $driverWithExpiredLicense, ['status' => 'scheduled']))
+            ->assertSessionHasErrors(['driver_id' => 'A CNH deste motorista vence antes da viagem.']);
+    });
+});

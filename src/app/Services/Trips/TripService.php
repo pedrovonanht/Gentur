@@ -162,6 +162,11 @@ class TripService
 
     private function findProblem(Trip $trip): ?SaveTripResult
     {
+        // Viagem cancelada não vai acontecer: CNH e agenda deixam de importar
+        if ($trip->status === TripStatus::Cancelled) {
+            return null;
+        }
+
         $driver = Driver::findOrFail($trip->driver_id);
         $vehicle = Vehicle::findOrFail($trip->vehicle_id);
 

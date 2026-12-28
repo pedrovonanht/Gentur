@@ -25,6 +25,14 @@ services:
     depends_on:
       - app
 
+  # Um volume novo nasce com dono root. Este passo único entrega o node_modules do Vite ao usuário do host.
+  vite-node-modules-owner:
+    image: node:24-alpine
+    user: root
+    command: chown ${HOST_UID:-1000}:${HOST_GID:-1000} /app/node_modules
+    volumes:
+      - vite-node-modules:/app/node_modules
+
   vite:
     image: node:24-alpine
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
@@ -37,8 +45,21 @@ services:
     command: sh -c "npm install && npm run dev"
     volumes:
       - ../src:/app
+      # node_modules só do container: o do host (glibc) e o do Alpine (musl) têm binários nativos diferentes.
+      - vite-node-modules:/app/node_modules
+    depends_on:
+      vite-node-modules-owner:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:5173:5173"
+    healthcheck:
+      # Saudável quando o dev server responde, ou seja, o npm install acabou e o public/hot já existe.
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5173/@vite/client"]
+      interval: 3s
+      timeout: 3s
+      # O npm install da primeira vez demora: falhas nesse período não contam.
+      start_period: 5m
+      retries: 3
 
   db:
     image: postgres:17-alpine
@@ -60,3 +81,4 @@ services:
 
 volumes:
   db-data:
+  vite-node-modules:
