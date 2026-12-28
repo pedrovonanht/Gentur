@@ -1,0 +1,3 @@
+# Fim de linha LF em todo o repositório, mesmo com core.autocrlf=true no Windows:
+# o Bash não roda scripts com CRLF.
+* text=auto eol=lf
