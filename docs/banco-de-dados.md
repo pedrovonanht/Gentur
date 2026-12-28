@@ -4,7 +4,11 @@ PostgreSQL 17. O esquema é definido pelas migrations em `src/database/migration
 
 ![Diagrama ER resumido: veículo, viagem, motorista, usuário e aviso lido](er-resumido.png)
 
-O diagrama acima mostra só os campos principais. O modelo completo, com tipos, índices e observações, está em [er-completo.dbml](er-completo.dbml). Para vê-lo como diagrama, cole o conteúdo em [dbdiagram.io](https://dbdiagram.io).
+O diagrama acima mostra só os campos principais. O modelo completo tem todas as colunas e os tipos (`NN` = obrigatória):
+
+![Diagrama completo com as tabelas users, vehicles, drivers, trips e notification_reads](er-completo.png)
+
+A fonte do diagrama é o [er-completo.dbml](er-completo.dbml), que traz também os índices e observações sobre as colunas. Para editá-lo, use o [dbdiagram.io](https://dbdiagram.io).
 
 ## Tabelas
 

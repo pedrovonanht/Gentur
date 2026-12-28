@@ -77,6 +77,8 @@ O projeto foi feito em ciclos de TDD com apoio do Claude Code, com [etapas e lim
 
 ## Documentação
 
+Os detalhes técnicos ficam em [docs/](docs/README.md):
+
 | Documento | O que explica |
 | --- | --- |
 | [Decisões técnicas](docs/decisoes-tecnicas.md) | As escolhas do projeto, os motivos e o que foi descartado |
@@ -85,5 +87,3 @@ O projeto foi feito em ciclos de TDD com apoio do Claude Code, com [etapas e lim
 | [Banco de dados](docs/banco-de-dados.md) | Tabelas, relações e restrições |
 | [API](docs/api.md) | Parâmetros, resposta e privacidade |
 | [Desenvolvimento](docs/desenvolvimento.md) | Comandos, testes, CI e fluxo com IA |
-
-Para usar uma LLM no projeto, comece pelo [índice da documentação](docs/README.md), que traz um resumo de contexto.

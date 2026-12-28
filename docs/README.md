@@ -1,6 +1,6 @@
 # Documentação técnica do Gentur
 
-O [README principal](../README.md) mostra o que o sistema faz e como rodar. Esta pasta explica como ele funciona por dentro, para quem vai ler ou alterar o código, seja uma pessoa ou uma LLM.
+O [README principal](../README.md) mostra o que o sistema faz e como rodar. Esta pasta explica como ele funciona por dentro, para quem vai ler ou alterar o código.
 
 | Arquivo | Responde a |
 | --- | --- |
@@ -11,7 +11,7 @@ O [README principal](../README.md) mostra o que o sistema faz e como rodar. Esta
 | [desenvolvimento.md](desenvolvimento.md) | Como preparar o ambiente, testar e passar no CI? |
 | [decisoes-tecnicas.md](decisoes-tecnicas.md) | Por que foi feito assim, e o que foi descartado? |
 
-## Resumo para dar contexto a uma LLM
+## Resumo
 
 - Monolito Laravel 12 (PHP 8.4) com Blade, Tailwind CSS 4, Alpine.js 3 e PostgreSQL 17.
 - A aplicação fica em `src/` e o Docker, em `infra/`. O PHP só existe no container: use `./in <comando>`.
@@ -23,4 +23,4 @@ O [README principal](../README.md) mostra o que o sistema faz e como rodar. Esta
 - Há um só nível de acesso: todo administrador vê todas as telas. Só a API de viagens é pública.
 - As regras para quem altera o código estão no [CLAUDE.md](../CLAUDE.md).
 
-Se esta documentação e o código discordarem, vale o código. Os testes em `src/tests/Feature/` descrevem o comportamento esperado.
+Lembrando que, se esta documentação e o código discordarem, vale o código. Os testes em `src/tests/Feature/` descrevem o comportamento esperado.
