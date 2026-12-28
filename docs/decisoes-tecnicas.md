@@ -111,8 +111,3 @@ O preparo do ambiente fica em `setup.sh` e `test`, e não nos arquivos do GitHub
 ### Larastan no nível 8 desde o início
 
 Em um projeto novo, começar com uma análise rígida custa pouco. Subir o nível depois custa caro.
-
-## Limites conhecidos
-
-- Não há registro de quem criou ou alterou cada dado.
-- As fotos ficam no disco local. Um deploy com mais de um servidor pediria um armazenamento compartilhado, como o S3.
