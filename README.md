@@ -63,6 +63,10 @@ rota → middleware → FormRequest → Controller → Service → Model → Bla
 - **Datas em UTC** no banco, exibidas no horário de São Paulo.
 - **Senhas** salvas com hash bcrypt.
 
+![Diagrama ER resumido](docs/er-resumido.png)
+
+A pasta [docs/](docs/README.md) traz os detalhes: arquitetura, regras de negócio, banco de dados, API, desenvolvimento e decisões. Ela também serve de contexto para uma LLM que vá ler o projeto.
+
 ## Testes e qualidade
 
 ```bash

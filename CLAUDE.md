@@ -1,6 +1,6 @@
 # Gentur
 
-Sistema administrativo de viagens de turismo em Laravel 12 monolítico (Blade, Tailwind, Alpine.js e Postgres), com uma API REST pública de viagens. O código da aplicação fica em `src/` e o ambiente Docker, em `infra/`. Instruções de execução: [README.md](README.md).
+Sistema administrativo de viagens de turismo em Laravel 12 monolítico (Blade, Tailwind, Alpine.js e Postgres), com uma API REST pública de viagens. O código da aplicação fica em `src/` e o ambiente Docker, em `infra/`. Instruções de execução: [README.md](README.md). Arquitetura, regras de negócio e decisões: [docs/](docs/README.md). Ao mudar um comportamento descrito lá, atualize o arquivo correspondente.
 
 ## Como trabalhar
 
