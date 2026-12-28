@@ -11,6 +11,8 @@ O `./setup.sh` prepara e sobe tudo, e pode ser rodado de novo sem estragar nada.
 | `db` | PostgreSQL 17 | `localhost:5433` (mude com `DB_FORWARD_PORT`) |
 | `vite` | CSS e JavaScript, com atualização automática | `localhost:5173` |
 
+No Windows, o projeto deve ficar no Linux do WSL 2 (como `~/`), não em `/mnt/c`: o Docker lê o disco do Windows tão devagar que o Composer estoura o tempo limite. O `./setup.sh` para com uma orientação se detectar isso; `GENTUR_ALLOW_MNT=1 ./setup.sh` ignora a checagem. O `.gitattributes` da raiz força fim de linha LF, porque o Bash não roda scripts com CRLF.
+
 O PHP roda só no container, pelo atalho `./in`. Os comandos de JavaScript e o `./commit` rodam na máquina e pedem Node 24.
 
 ## Comandos

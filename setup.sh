@@ -38,6 +38,29 @@ set_env() {
   fi
 }
 
+# No WSL, /mnt/c (e as outras letras) é o disco do Windows. O Docker lê essa pasta tão devagar
+# que o Composer estoura o tempo limite e o sistema fica lento.
+project_is_on_windows_disk() {
+  [[ "$(pwd -P)" == /mnt/[a-z]/* ]]
+}
+
+step "Verificando a pasta do projeto"
+if project_is_on_windows_disk && [ "${GENTUR_ALLOW_MNT:-0}" != 1 ]; then
+  cat >&2 <<EOF
+O projeto está numa pasta do Windows ($(pwd -P)).
+O Docker lê essa pasta muito devagar: a instalação trava e o sistema fica lento.
+
+Clone o projeto dentro do Linux do WSL e rode o setup de lá:
+  cd ~
+  git clone https://github.com/pedrovonanht/Gentur.git
+  cd Gentur
+  ./setup.sh
+
+Para continuar aqui mesmo assim: GENTUR_ALLOW_MNT=1 ./setup.sh
+EOF
+  exit 1
+fi
+
 step "Verificando o Docker"
 command -v docker >/dev/null || { echo "Docker não encontrado. Instale em https://docs.docker.com/get-docker/" >&2; exit 1; }
 docker compose version >/dev/null 2>&1 || { echo "Plugin 'docker compose' não encontrado." >&2; exit 1; }
