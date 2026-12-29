@@ -4,6 +4,7 @@ O [README principal](../README.md) mostra o que o sistema faz e como rodar. Esta
 
 | Arquivo | Responde a |
 | --- | --- |
+| [instalacao-manual.md](instalacao-manual.md) | Como instalar sem rodar o `setup.sh`? |
 | [arquitetura.md](arquitetura.md) | Por onde passa uma requisição? Onde fica cada tipo de código? |
 | [regras-de-negocio.md](regras-de-negocio.md) | O que o sistema permite, recusa e calcula? |
 | [banco-de-dados.md](banco-de-dados.md) | Quais são as tabelas, as relações e as restrições? |
