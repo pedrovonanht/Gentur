@@ -2,7 +2,7 @@
 
 Sistema web administrativo para gerenciar **viagens de turismo**, com veículos, motoristas, usuários administradores e uma API REST de viagens. Desenvolvido como teste prático, para um processo seletivo.
 
-▶️ **[Assista à apresentação do projeto (15 min)](https://youtu.be/SEU_LINK)**
+▶️ **[Assista à apresentação do projeto (15 min)](https://youtu.be/3sBy0V-6aKo)**
 
 <img width="1000" height="494" alt="demo" src="https://github.com/user-attachments/assets/34138517-8ddb-4e43-9ce5-d67fe56a86ea" />
 
