@@ -2,6 +2,8 @@
 
 Sistema web administrativo para gerenciar **viagens de turismo**, com veículos, motoristas, usuários administradores e uma API REST de viagens. Desenvolvido como teste prático, para um processo seletivo.
 
+▶️ **[Assista à apresentação do projeto (15 min)](https://youtu.be/SEU_LINK)**
+
 <img width="1000" height="494" alt="demo" src="https://github.com/user-attachments/assets/34138517-8ddb-4e43-9ce5-d67fe56a86ea" />
 
 ## Como executar
@@ -13,6 +15,7 @@ git clone https://github.com/pedrovonanht/Gentur.git
 cd Gentur
 ./setup.sh
 ```
+>Prefere não rodar um script? A [instalação manual](docs/instalacao-manual.md) traz os mesmos passos, um a um, com a explicação de cada comando.
 
 Abra **http://localhost:8080** e entre com `admin@gentur.test` / `senha-provisoria`. O sistema pede uma nova senha no primeiro acesso e já vem com dados de exemplo.
 
@@ -83,6 +86,7 @@ Os detalhes técnicos ficam em [docs/](docs/README.md):
 
 | Documento | O que explica |
 | --- | --- |
+| [Instalação manual](docs/instalacao-manual.md) | Como instalar sem o `setup.sh`, comando por comando |
 | [Decisões técnicas](docs/decisoes-tecnicas.md) | As escolhas do projeto, os motivos e o que foi descartado |
 | [Arquitetura](docs/arquitetura.md) | O caminho de uma requisição e onde fica cada código |
 | [Regras de negócio](docs/regras-de-negocio.md) | O que o sistema permite, recusa e calcula |
